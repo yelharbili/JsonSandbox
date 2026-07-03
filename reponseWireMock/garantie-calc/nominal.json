@@ -1,0 +1,24 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afn/garantie/calc",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.risk_gara" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "CODEINTE": 1,
+      "NUMEPOLI": 100234,
+      "prime_totale": 45230.5,
+      "risk_gara": [
+        { "CODECATE": "12", "CODEGARA": "RC", "IS_CHECKED": "1", "PRIME": 30000 },
+        { "CODECATE": "12", "CODEGARA": "VOL", "IS_CHECKED": "0", "PRIME": 0 }
+      ]
+    }
+  }
+}

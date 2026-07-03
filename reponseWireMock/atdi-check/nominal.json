@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/atdi-check",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.IDENPERM" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "attestations": [
+        { "NUMATTDI": 700123, "LIBNATAT": "Attestation timbre", "NUMEIMMA": "1234-AB-01", "DATEFFAT": "2026-07-01", "DATECHAT": "2027-06-30" }
+      ]
+    }
+  }
+}

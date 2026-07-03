@@ -1,0 +1,17 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/devis/m-quit-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODEINTE" },
+      { "matchesJsonPath": "$.police.NUMEPOLI" },
+      { "matchesJsonPath": "$.quittance" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "mess_err": "OK", "quittance": { "NUMEQUIT": 900601, "PRIMANNU": "80000.00000" } }
+  }
+}

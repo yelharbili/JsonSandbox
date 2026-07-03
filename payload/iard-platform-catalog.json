@@ -1,0 +1,59 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.policy-new.error-unauthorized-missing-token",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Plateforme (transverse)",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - jeton d'authentification absent",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 401,
+      "businessRule": "COMPORTEMENT TRANSVERSE (s'applique a tous les endpoints du Sandbox, illustre ici sur policy/new) : toute requete sans en-tete Authorization est rejetee par Spring Security (SecurityConfig.java, oauth2ResourceServer) AVANT meme d'atteindre le SandboxRoutingFilter ou WireMock. Reponse standard Spring Security OAuth2 Resource Server (WWW-Authenticate: Bearer, corps vide ou minimal), statut 401.",
+      "samplePayload": { "police": { "CODECATE": "12" } }
+    },
+    {
+      "useCaseId": "iard.policy-new.error-unauthorized-invalid-token",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Plateforme (transverse)",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - jeton invalide, expire ou mal signe",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 401,
+      "businessRule": "COMPORTEMENT TRANSVERSE : un jeton JWT expire, malforme, ou signe avec une cle qui ne correspond a aucun des deux emetteurs acceptes (realm production orass-extranet ou realm sandbox orass-sandbox) est rejete par NimbusReactiveJwtDecoder/JwtValidators (SecurityConfig.java) avant le routage sandbox. S'applique a tous les endpoints, pas seulement policy/new.",
+      "samplePayload": { "police": { "CODECATE": "12" } }
+    },
+    {
+      "useCaseId": "iard.policy-new.error-unauthorized-missing-client-claim",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Plateforme (transverse)",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - jeton valide mais sans identifiant client (azp)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 401,
+      "businessRule": "COMPORTEMENT TRANSVERSE : un jeton JWT structurellement valide mais sans claim 'azp' (client_id Keycloak) est rejete par SandboxRoutingFilter.extractPartnerClientId() avec le code SANDBOX_PARTNER_UNKNOWN, car aucun partenaire ne peut etre identifie pour la verification du grant Redis. Corps de reponse exact : {\"error\":true,\"code\":\"SANDBOX_PARTNER_UNKNOWN\",\"reason\":\"No client_id (azp) claim found in JWT\"}.",
+      "samplePayload": { "police": { "CODECATE": "12" } }
+    },
+    {
+      "useCaseId": "iard.list-nui.error-forbidden-no-active-grant",
+      "step": "iard.list-nui",
+      "stepLabel": "Liste des NUI (illustration controle d'acces)", "moduleGroup": "Plateforme (transverse)",
+      "servicePath": "/iard/list/nui",
+      "scenarioLabel": "Echec - aucun grant actif pour ce use case",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 403,
+      "businessRule": "COMPORTEMENT TRANSVERSE (s'applique a tous les endpoints du Sandbox) : meme avec un jeton valide et un partenaire identifie, l'appel est refuse si aucune cle Redis sandbox:grant:<partnerClientId>:<useCaseId> n'existe (jamais accordee par un METIER, ou expiree apres son TTL). Illustre ici sur list/nui (volontairement choisi car rarement accorde en demo, contrairement a policy/new qui est souvent deja accorde) pour garantir que ce scenario echoue reellement en 403 tant qu'aucun grant n'a ete cree. Corps de reponse exact : {\"error\":true,\"code\":\"SANDBOX_GRANT_EXPIRED_OR_MISSING\",\"reason\":\"No active grant for use case 'iard.list-nui'. Ask your METIER contact to grant access.\"}. C'est le mecanisme central de controle d'acces du Sandbox : chaque partenaire ne peut tester que les use cases qui lui ont ete explicitement accordes, et pour une duree limitee. Si ce test renvoie 200 au lieu de 403, c'est que list/nui a deja ete accorde a ce partenaire dans une session precedente -- revoquer le grant ou choisir un autre use case jamais accorde pour rejouer ce scenario.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.unknown-use-case.error-not-found",
+      "step": "iard.unknown-use-case",
+      "stepLabel": "Appel vers un chemin sandbox incomplet", "moduleGroup": "Plateforme (transverse)",
+      "servicePath": "/iard",
+      "scenarioLabel": "Echec - chemin sans use case identifiable",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 404,
+      "businessRule": "COMPORTEMENT TRANSVERSE, VERIFIE PAR TEST REEL : deriveUseCaseId() n'accepte de deriver un useCaseId QUE si le chemin comporte au moins un segment apres le service (ex. /sandbox/api/v1/iard/{quelquechose}) ; en dessous de ce seuil (ici /sandbox/api/v1/iard tout court, sans segment de use case), le gateway rejette directement avec SANDBOX_USE_CASE_NOT_FOUND, avant meme WireMock. ATTENTION - correction apres test reel : un chemin invente mais suffisamment long comme /iard/this/path/does/not/exist NE produit PAS un 404 mais un 403 SANDBOX_GRANT_EXPIRED_OR_MISSING, car deriveUseCaseId() derive quand meme un useCaseId (iard.this-path-does-not-exist) a partir de n'importe quels segments, connus ou non du catalogue -- il n'y a pas de verification 'ce use case existe dans le catalogue', seulement 'ce partenaire a-t-il un grant pour cet identifiant derive'. Le vrai 404 n'est atteignable qu'avec un chemin structurellement trop court (0 segment apres le service). Corps de reponse exact observe : {\"error\":true,\"code\":\"SANDBOX_USE_CASE_NOT_FOUND\",\"reason\":\"No sandbox use case matches path: /sandbox/api/v1/iard\"}.",
+      "samplePayload": {}
+    }
+  ]
+}

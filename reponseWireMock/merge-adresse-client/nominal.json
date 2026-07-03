@@ -1,0 +1,36 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/merge_adresse_client",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.adresse[0].TYPEADRE" },
+      { "matchesJsonPath": "$.adresse[0].ADREASSU" },
+      { "matchesJsonPath": "$.adresse[0].CODEVILL" },
+      { "matchesJsonPath": "$.adresse[0].CODEPAYS" },
+      { "matchesJsonPath": "$.adresse[0].SECTADRE" },
+      { "matchesJsonPath": "$.adresse[0].QUARADRE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "adresse": [
+        {
+          "CODEASSU": 550123,
+          "NUMEADRE": 1,
+          "TYPEADRE": "DOMICILE",
+          "ADREASSU": "12 rue des Fleurs",
+          "CODEVILL": "01",
+          "CODEPAYS": "CI",
+          "CODEPOST": "00225",
+          "QUARADRE": "Cocody",
+          "SECTADRE": "Secteur 3",
+          "BOITPOST": "BP 1234"
+        }
+      ]
+    }
+  }
+}

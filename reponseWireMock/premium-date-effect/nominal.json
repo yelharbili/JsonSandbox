@@ -1,0 +1,16 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/premium/date/effect",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODECATE" },
+      { "matchesJsonPath": "$.DATESOUS" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "DATEEFFE": "2026-07-03" }
+  }
+}

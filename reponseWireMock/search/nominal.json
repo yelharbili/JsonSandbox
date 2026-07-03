@@ -1,0 +1,20 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/search",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.filtres" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "resultat": [
+        { "CODEASSU": 550123, "RAISSOCI": "DUPONT", "PRENASSU": "Jean", "NUMEPOLI": 100234 }
+      ]
+    }
+  }
+}

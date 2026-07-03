@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/policy/new",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.police.CODECATE", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Categorie non rensignee", "context": "afn_police_auto" }
+      ]
+    }
+  }
+}

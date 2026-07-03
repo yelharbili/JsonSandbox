@@ -1,0 +1,31 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/devis/vehicule/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODEINTE" },
+      { "matchesJsonPath": "$.police.NUMEPOLI" },
+      { "matchesJsonPath": "$.risk" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "risque": {
+        "CODEINTE": 1,
+        "NUMEPOLI": 100601,
+        "CODERISQ": 6001,
+        "FORMCOUV": "TR",
+        "err_interdites": [],
+        "err_dependantes": []
+      },
+      "PRIMANNU": "0.00000",
+      "PRIMPERI": "0.00000",
+      "PRIMNETT": "0.00000",
+      "caracteristique": [],
+      "garantie": []
+    }
+  }
+}

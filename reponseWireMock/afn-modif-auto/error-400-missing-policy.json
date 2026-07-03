@@ -1,0 +1,15 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afn/modif/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.NUMEPOLI", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "mess_err": "Reference police (CODEINTE/NUMEPOLI) manquante" }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/policy/validate",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.CODEINTE", "equalTo": "999" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Categorie de risque non autorisee pour cette branche", "context": "[Validation police auto]" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "auth.login.nominal",
+      "step": "auth.login",
+      "stepLabel": "Authentification (obtenir un token)", "moduleGroup": "Authentification",
+      "servicePath": "/login",
+      "scenarioLabel": "Connexion reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "POST /login avec {client_id, username, password} retourne un access_token (JWT) valide 1h si les identifiants correspondent a un compte actif du realm sandbox. Ce token doit ensuite etre passe en header Authorization: Bearer sur tous les autres appels du catalogue. Documentation seule : ce use case n'est pas soumis a un octroi d'acces (grant) puisqu'il precede toute authentification, et n'est donc pas executable via le bouton du catalogue.",
+      "samplePayload": {
+        "client_id": "orass-sandbox-web",
+        "username": "test-partenaire",
+        "password": "********"
+      }
+    },
+    {
+      "useCaseId": "auth.login.error-invalid-credentials",
+      "step": "auth.login",
+      "stepLabel": "Authentification (obtenir un token)", "moduleGroup": "Authentification",
+      "servicePath": "/login",
+      "scenarioLabel": "Echec - identifiants invalides",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 401,
+      "businessRule": "Si le mot de passe ou l'identifiant ne correspond a aucun compte actif du realm sandbox, Keycloak renvoie invalid_grant (401). Aucun token n'est emis.",
+      "samplePayload": {
+        "client_id": "orass-sandbox-web",
+        "username": "test-partenaire",
+        "password": "mot-de-passe-incorrect"
+      }
+    },
+    {
+      "useCaseId": "auth.login.error-missing-field",
+      "step": "auth.login",
+      "stepLabel": "Authentification (obtenir un token)", "moduleGroup": "Authentification",
+      "servicePath": "/login",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (username ou password)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 401,
+      "businessRule": "username et password sont tous les deux obligatoires pour le grant_type=password. Teste et confirme : un champ vide renvoie le MEME code et message que des identifiants invalides (401 invalid_grant / Invalid user credentials), Keycloak ne distinguant pas 'champ vide' de 'mauvais mot de passe' a ce niveau.",
+      "samplePayload": {
+        "client_id": "orass-sandbox-web",
+        "username": "",
+        "password": ""
+      }
+    }
+  ]
+}

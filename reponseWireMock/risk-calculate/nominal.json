@@ -1,0 +1,36 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/risk/calculate",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.risk.CODEINTE" },
+      { "matchesJsonPath": "$.risk.NUMEPOLI" },
+      { "matchesJsonPath": "$.risk.CODERISQ" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "risque": {
+        "CODEINTE": 1,
+        "NUMEPOLI": 100234,
+        "CODERISQ": 5001,
+        "FORMCOUV": "TR",
+        "err_interdites": [],
+        "err_dependantes": []
+      },
+      "PRIMANNU": "125000.00000",
+      "PRIMPERI": "125000.00000",
+      "PRIMNETT": "98500.00000",
+      "caracteristique": [
+        { "CODECARA": "PUISFI", "LIBECARA": "Puissance fiscale", "VALECARA": "7" }
+      ],
+      "garantie": [
+        { "CODEGARA": "RC", "LIBEGARA": "Responsabilite Civile", "MONTGARA": "45000.00000", "MONTANNU": "45000.00000" },
+        { "CODEGARA": "DEFENSE", "LIBEGARA": "Defense et Recours", "MONTGARA": "12000.00000", "MONTANNU": "12000.00000" }
+      ]
+    }
+  }
+}

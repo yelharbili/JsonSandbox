@@ -1,0 +1,29 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afn/vehicule/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.MARQVEHI" },
+      { "matchesJsonPath": "$.NUMEIMMA" },
+      { "matchesJsonPath": { "expression": "$.NUMECHAS", "matches": "^[a-zA-Z0-9]+$" } },
+      { "matchesJsonPath": "$.risk_cd" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "CODEINTE": 1,
+      "NUMEPOLI": 100234,
+      "MARQVEHI": "TOYOTA",
+      "TYPEVEHI": "COROLLA",
+      "NUMEIMMA": "1234-AB-01",
+      "NUMECHAS": "VF1AB2C3D4E5F6789",
+      "risk_cd": [
+        { "NOM_PERS": "DUPONT Jean", "DATNAIPE": "1990-05-12", "SEXEPERS": "M", "NUMEPERM": "890123456" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/risque-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk.CAPRIS01", "equalTo": "5000000" } },
+      { "matchesJsonPath": { "expression": "$.risk.CAPRIS02", "equalTo": "7000000" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "valeur_venale_inf_neuf : CAPRIS02 (valeur venale) doit etre inferieure a CAPRIS01 (valeur a neuf)", "context": "validation_avenant_risque" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/merge_adresse_client",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.adresse" },
+      { "matchesJsonPath": { "expression": "$.adresse[0].TYPEADRE", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Champ obligatoire manquant : TYPEADRE (type d'adresse)", "context": "validation_adresse" }
+      ]
+    }
+  }
+}

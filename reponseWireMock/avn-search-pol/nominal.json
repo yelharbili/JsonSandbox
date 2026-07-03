@@ -1,0 +1,20 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/search-pol",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.filtres" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "police": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "CODECATE": 12, "CODEASSU": 550123, "REFEINTE": "AUTO-2026-100234", "NOM_ASSU": "DUPONT Jean" }
+      ]
+    }
+  }
+}

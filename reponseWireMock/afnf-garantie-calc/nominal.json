@@ -1,0 +1,24 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afnf/garantie/calc",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODEINTE" },
+      { "matchesJsonPath": "$.police.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "PRIMANNU": "125000.00000",
+      "PRIMNETT": "98500.00000",
+      "caracteristique": [
+        { "CODECARA": "PLAFOND", "VALECARA": "5000000", "LIBECARA": "Plafond de garantie", "TYPECARA": "N", "LOV": [] }
+      ],
+      "garantie": []
+    }
+  }
+}

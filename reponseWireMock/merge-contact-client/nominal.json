@@ -1,0 +1,31 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/merge_contact_client",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.contact[0].NOM_CONT" },
+      { "matchesJsonPath": "$.contact[0].CODNATFO" },
+      { "matchesJsonPath": "$.contact[0].MAILCONT" },
+      { "matchesJsonPath": "$.contact[0].TELECONT" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "contact": [
+        {
+          "CODEASSU": 550123,
+          "NUMORDCO": 1,
+          "CODNATFO": "GERANT",
+          "NOM_CONT": "MARTIN Paul",
+          "MAILCONT": "paul.martin@example.com",
+          "TELECONT": "0708091011",
+          "ORDRCONT": 1
+        }
+      ]
+    }
+  }
+}

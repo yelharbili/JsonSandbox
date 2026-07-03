@@ -1,0 +1,22 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afn/modif/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "police": { "NUMEPOLI": 100234, "CODEINTE": 1, "CODECATE": "12" },
+      "risk": { "risk": { "CODERISQ": 5001 }, "garantie": [], "conducteur": [] },
+      "apporteur_contrat": [],
+      "assure": { "CODEASSU": 1, "RAISSOCI": "DUPONT" },
+      "quittance": { "NUMEQUIT": 900234 }
+    }
+  }
+}

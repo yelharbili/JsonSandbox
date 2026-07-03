@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/risk/calculate",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk.CODGENAU", "equalTo": "DEPENDANCE_MANQUANTE" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "544", "message": "Garantie dependante manquante pour cette selection", "context": "afn_risque_calc_g" }
+      ]
+    }
+  }
+}

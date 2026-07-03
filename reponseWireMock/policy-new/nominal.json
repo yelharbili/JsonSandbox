@@ -1,0 +1,29 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/policy/new",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODECATE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "CODEINTE": 1,
+      "NUMEPOLI": 100234,
+      "DATEEFFE": "01/07/2026",
+      "DATEECHE": "30/06/2027",
+      "DATETERM": "30/06/2027",
+      "CODEASSU": 550123,
+      "REFEINTE": "AUTO-2026-100234",
+      "CODEPOLI": null,
+      "IDENPOLI": 900234,
+      "col_risque": [],
+      "conducteur_h": {},
+      "conducteur": [],
+      "caract": []
+    }
+  }
+}

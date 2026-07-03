@@ -1,0 +1,18 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afnf/police/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODECATE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "police": { "CODEINTE": 1, "NUMEPOLI": 100501, "CODECATE": "12", "FLAGFLOT": "O" },
+      "mess_err": "OK"
+    }
+  }
+}

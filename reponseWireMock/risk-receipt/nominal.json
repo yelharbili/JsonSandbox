@@ -1,0 +1,38 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/risk/receipt",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.risk.CODEINTE" },
+      { "matchesJsonPath": "$.risk.NUMEPOLI" },
+      { "matchesJsonPath": "$.risk.CODERISQ" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "police": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "CODEPOLI": null, "DATEEFFE": "01/07/2026 00:00:00", "CODECATE": 12 }
+      ],
+      "quittance": [
+        {
+          "codeinte": 1, "numepoli": 100234, "numeaven": 0, "numequit": 780001,
+          "codtypqu": "AN", "libtypqu": "Quittance annuelle",
+          "primtota": "125000.00000", "primnett": "98500.00000",
+          "taxeprim": "15000.00000", "accequit": "5000.00000",
+          "totataxe": "15000.00000", "totaacce": "5000.00000"
+        }
+      ],
+      "detail_quittance": [],
+      "detail_commission": [],
+      "coassurance": [],
+      "garantie": [
+        { "CODEGARA": "RC", "LIBEGARA": "Responsabilite Civile", "MONTGARA": "45000.00000" },
+        { "CODEGARA": "DEFENSE", "LIBEGARA": "Defense et Recours", "MONTGARA": "12000.00000" }
+      ],
+      "apporteur_contrat": []
+    }
+  }
+}

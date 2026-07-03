@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afn/garantie/calc",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk_gara", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Le tableau risk_gara est obligatoire pour calculer la prime", "context": "afn_garantie" }
+      ]
+    }
+  }
+}

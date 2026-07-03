@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/souscripteur/create",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.TELPORAS", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Champ obligatoire manquant : TELPORAS (telephone portable)", "context": "validation_souscripteur" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/merge_contact_client",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.contact" },
+      { "matchesJsonPath": { "expression": "$.contact[0].MAILCONT", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Champ obligatoire manquant : MAILCONT (e-mail du contact)", "context": "merge_contact_client" }
+      ]
+    }
+  }
+}

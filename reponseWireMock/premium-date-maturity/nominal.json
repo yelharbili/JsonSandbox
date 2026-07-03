@@ -1,0 +1,16 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/premium/date/maturity",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.DATEEFFE" },
+      { "matchesJsonPath": "$.CODEDURE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "DATEECHE": "2027-07-02" }
+  }
+}

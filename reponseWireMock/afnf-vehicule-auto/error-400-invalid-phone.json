@@ -1,0 +1,16 @@
+{
+  "priority": 6,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afnf/vehicule/auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police" },
+      { "matchesJsonPath": { "expression": "$.risk.TELEASSU", "doesNotMatch": "^(\\+?\\d{10,15})$" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "mess_err": "Format telephone invalide : champ TELEASSU" }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/risk/receipt",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Objet police non renseigne ...!", "context": "afn_risque_auto_quit" }
+      ]
+    }
+  }
+}

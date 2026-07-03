@@ -1,0 +1,23 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/quit-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.avenant.NUMEAVEN" },
+      { "matchesJsonPath": "$.risk.risk_gara[0]" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "avenants": [
+        {
+          "quittance": { "codeinte": 1, "numepoli": 100234, "numeaven": 1, "numequit": 780050, "codtypqu": "AV", "primtota": "135000.00000" }
+        }
+      ]
+    }
+  }
+}

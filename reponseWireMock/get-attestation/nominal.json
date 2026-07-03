@@ -1,0 +1,22 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/get-attestation",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "NUMATTLO": 800123,
+      "NUMATTPP": 800124,
+      "DATEFFATT": "2026-07-01",
+      "DATECHATT": "2027-06-30",
+      "CATPP": "12"
+    }
+  }
+}

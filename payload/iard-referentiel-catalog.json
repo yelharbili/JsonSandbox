@@ -1,0 +1,645 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.souscripteur-create.nominal",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Creation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Champs reels valides selon orass-iard-web/validation.ts : TELEASSU et TELPORAS respectent le regex /^(\\+?\\d{10,15})$/ (10 a 15 chiffres, + optionnel en prefixe, aucun separateur), MAILASSU respecte un regex email standard, RAISSOCI/PRENASSU/NUI/CODSITFA/CODEVILL/CODEACTI/CODEPROF/COCASOPR sont obligatoires mais sans regex de format. GENRASSU vaut PP par defaut, SEXEASSU vaut M par defaut.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12",
+        "SEXEASSU": "M",
+        "CODSITFA": "MARIE",
+        "CODEVILL": "01",
+        "CODEACTI": "COMMERCE",
+        "CODEPROF": "SALARIE",
+        "COCASOPR": "CDI",
+        "CODEASSU": 0
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-invalid-phone",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - telephone invalide (TELEASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELEASSU est obligatoire et doit respecter le regex reel /^(\\+?\\d{10,15})$/ : pas de lettres, pas de separateurs (espace, tiret, point), 10 a 15 chiffres avec un + optionnel en prefixe. Une valeur avec des lettres ou une longueur hors bornes est rejetee.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELEASSU": "07-08-AB-10",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-underage",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - souscripteur PP mineur (DATECREA)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "DATECREA est un champ a double usage : date de naissance si GENRASSU=PP (personne physique), date de creation d'entreprise si GENRASSU=PM. Quand GENRASSU=PP, la regle reelle (equivalente a DATENAIS dans le schema Zod) impose DATECREA <= aujourd'hui moins 18 ans calendaires. Une date de naissance de moins de 18 ans est refusee.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "PETIT",
+        "PRENASSU": "Lea",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "lea.petit@example.com",
+        "DATECREA": "2015-01-01"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-raissoci",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (RAISSOCI)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "RAISSOCI (nom du souscripteur) est obligatoire (multiValidate([rules.required]) dans le vrai schema Zod), sans regex de format. Si le champ est absent ou vide, la creation est refusee.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "PRENASSU": "Jean",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-prenassu",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (PRENASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "PRENASSU (prenom du souscripteur) est obligatoire (multiValidate([rules.required])), sans regex de format. Si le champ est absent ou vide, la creation est refusee.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-teleassu",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (TELEASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELEASSU est obligatoire (multiValidate([rules.required, rules.phone])). Un champ absent ou vide declenche l'erreur de champ obligatoire, avant meme la verification du format telephone.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-telporas",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (TELPORAS)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELPORAS (telephone portable) est obligatoire (multiValidate([rules.phone, rules.required])). Un champ absent ou vide declenche l'erreur de champ obligatoire.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELEASSU": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-mailassu",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (MAILASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "MAILASSU est obligatoire (multiValidate([rules.email, rules.required])). Un champ absent ou vide declenche l'erreur de champ obligatoire, avant meme la verification du format email.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.souscripteur-create.error-missing-codsitfa",
+      "step": "iard.souscripteur-create",
+      "stepLabel": "Creer le souscripteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/souscripteur/create",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (CODSITFA)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODSITFA (situation familiale) est obligatoire mais sans regex de format, comme CODEVILL/CODEACTI/CODEPROF/COCASOPR : tous valides par multiValidate([rules.required]) uniquement dans le vrai schema Zod. Un champ absent ou vide declenche l'erreur de champ obligatoire pour n'importe lequel de ces 5 champs.",
+      "samplePayload": {
+        "GENRASSU": "PP",
+        "RAISSOCI": "DUPONT",
+        "PRENASSU": "Jean",
+        "TELEASSU": "0708091011",
+        "TELPORAS": "0708091011",
+        "MAILASSU": "jean.dupont@example.com",
+        "DATECREA": "1990-05-12"
+      }
+    },
+    {
+      "useCaseId": "iard.afn-vehicule-auto.nominal",
+      "step": "iard.afn-vehicule-auto",
+      "stepLabel": "Creer le vehicule et le conducteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/vehicule/auto",
+      "scenarioLabel": "Creation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Champs vehicule MARQVEHI/TYPEVEHI/NUMEIMMA/PUISVEHI/CODGENAU/CODUSAAU/CARRVEHI/NUMEMOTE/POIDVEHI/CYLIVEHI/VITEVEHI/NOMBPLAC : aucune validation reelle cote frontend, champs libres. NUMECHAS est optionnel mais doit respecter /^[a-zA-Z0-9]+$/ (alphanumerique uniquement) s'il est fourni. Le tableau risk_cd contient les conducteurs : NOM_PERS/SEXEPERS/NUMEPERM sont des champs libres sans validation reelle ; DATNAIPE suit le meme principe metier des 18 ans que le souscripteur, mais sans refine Zod formel dans le schema (controle impose de maniere imperative ailleurs dans l'appli reelle).",
+      "samplePayload": {
+        "MARQVEHI": "TOYOTA",
+        "TYPEVEHI": "COROLLA",
+        "NUMEIMMA": "1234-AB-01",
+        "PUISVEHI": 7,
+        "CODGENAU": "VP",
+        "CODUSAAU": "PERSO",
+        "CARRVEHI": "BERLINE",
+        "NUMEMOTE": "MOT12345",
+        "POIDVEHI": 1200,
+        "CYLIVEHI": 1600,
+        "VITEVEHI": 180,
+        "NOMBPLAC": 5,
+        "NUMECHAS": "VF1AB2C3D4E5F6789",
+        "risk_cd": [
+          { "NOM_PERS": "DUPONT Jean", "DATNAIPE": "1990-05-12", "SEXEPERS": "M", "NUMEPERM": "890123456" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.afn-vehicule-auto.error-invalid-numechas",
+      "step": "iard.afn-vehicule-auto",
+      "stepLabel": "Creer le vehicule et le conducteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/vehicule/auto",
+      "scenarioLabel": "Echec - NUMECHAS non alphanumerique",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "NUMECHAS est optionnel mais, s'il est renseigne, doit respecter le regex reel /^[a-zA-Z0-9]+$/ (alphanumerique strict, aucun espace ni tiret ni caractere special).",
+      "samplePayload": {
+        "MARQVEHI": "TOYOTA",
+        "NUMEIMMA": "1234-AB-01",
+        "NUMECHAS": "VF1-AB2/C3D4"
+      }
+    },
+    {
+      "useCaseId": "iard.afn-vehicule-auto.error-driver-underage",
+      "step": "iard.afn-vehicule-auto",
+      "stepLabel": "Creer le vehicule et le conducteur", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/vehicule/auto",
+      "scenarioLabel": "Echec - conducteur mineur (DATNAIPE)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Regle metier reelle : le conducteur doit avoir 18 ans ou plus. Contrairement a DATENAIS/DATECREA cote souscripteur, cette regle n'est pas un refine Zod formel dans le schema du conducteur mais un controle imperatif ailleurs dans l'appli reelle. Documentee ici a titre informatif pour le sandbox.",
+      "samplePayload": {
+        "MARQVEHI": "TOYOTA",
+        "NUMEIMMA": "1234-AB-01",
+        "risk_cd": [
+          { "NOM_PERS": "PETIT Lea", "DATNAIPE": "2015-01-01", "SEXEPERS": "F", "NUMEPERM": "890000000" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.afn-garantie-calc.nominal",
+      "step": "iard.afn-garantie-calc",
+      "stepLabel": "Calculer les garanties", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/garantie/calc",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le tableau risk_gara est obligatoire pour calculer la prime associee aux garanties selectionnees (IS_CHECKED=1). Aucune validation de format reelle trouvee sur CODECATE/CODEGARA/IS_CHECKED.",
+      "samplePayload": {
+        "risk_gara": [
+          { "CODECATE": "12", "CODEGARA": "RC", "IS_CHECKED": "1" },
+          { "CODECATE": "12", "CODEGARA": "VOL", "IS_CHECKED": "0" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.afn-garantie-calc.error-missing-risk-gara",
+      "step": "iard.afn-garantie-calc",
+      "stepLabel": "Calculer les garanties", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/garantie/calc",
+      "scenarioLabel": "Echec - tableau risk_gara manquant",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans le tableau risk_gara, le calcul de prime ne peut pas etre effectue.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.afn-reduction-update.nominal",
+      "step": "iard.afn-reduction-update",
+      "stepLabel": "Mettre a jour les reductions", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/reduction/update",
+      "scenarioLabel": "Mise a jour reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le tableau red_gara est obligatoire, contenant des objets {CODECATE, CODEGARA, TAUXAPPL}. Aucune validation de format reelle trouvee sur ces champs ; ils sont documentes comme champs libres.",
+      "samplePayload": {
+        "red_gara": [
+          { "CODECATE": "12", "CODEGARA": "RC", "TAUXAPPL": 10 }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.afn-reduction-update.error-missing-red-gara",
+      "step": "iard.afn-reduction-update",
+      "stepLabel": "Mettre a jour les reductions", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/afn/reduction/update",
+      "scenarioLabel": "Echec - tableau red_gara manquant",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans le tableau red_gara, la mise a jour des reductions ne peut pas etre effectuee.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.merge_contact_client.nominal",
+      "step": "iard.merge_contact_client",
+      "stepLabel": "Fusionner les contacts client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_contact_client",
+      "scenarioLabel": "Fusion reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le tableau contact contient des objets {CODEASSU, NUMORDCO, CODNATFO, NOM_CONT, MAILCONT, TELECONT, ORDRCONT}. Selon le vrai contactFormSchema.ts : NOM_CONT, CODNATFO, MAILCONT et TELECONT sont TOUS obligatoires (multiValidate([rules.required])). IMPORTANT : contrairement a MAILASSU, MAILCONT n'a PAS de regex email reelle dans le vrai schema (juste required) ; de meme TELECONT n'a pas de regex telephone (contrairement a TELEASSU/TELPORAS). CODEASSU/NUMORDCO/ORDRCONT restent des champs libres sans validation.",
+      "samplePayload": {
+        "contact": [
+          {
+            "CODEASSU": 550123,
+            "NUMORDCO": 1,
+            "CODNATFO": "GERANT",
+            "NOM_CONT": "MARTIN Paul",
+            "MAILCONT": "paul.martin@example.com",
+            "TELECONT": "0708091011",
+            "ORDRCONT": 1
+          }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_contact_client.error-missing-nom-cont",
+      "step": "iard.merge_contact_client",
+      "stepLabel": "Fusionner les contacts client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_contact_client",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (NOM_CONT)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "NOM_CONT est obligatoire (multiValidate([rules.required]) dans le vrai contactFormSchema.ts), sans regex de format. Un champ absent ou vide declenche l'erreur de champ obligatoire.",
+      "samplePayload": {
+        "contact": [
+          { "CODEASSU": 550123, "NUMORDCO": 1, "CODNATFO": "GERANT", "MAILCONT": "paul.martin@example.com", "TELECONT": "0708091011" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_contact_client.error-missing-codnatfo",
+      "step": "iard.merge_contact_client",
+      "stepLabel": "Fusionner les contacts client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_contact_client",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (CODNATFO)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODNATFO (nature de la fonction du contact) est obligatoire (multiValidate([rules.required])), sans regex de format. Un champ absent ou vide declenche l'erreur de champ obligatoire.",
+      "samplePayload": {
+        "contact": [
+          { "CODEASSU": 550123, "NUMORDCO": 1, "NOM_CONT": "MARTIN Paul", "MAILCONT": "paul.martin@example.com", "TELECONT": "0708091011" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_contact_client.error-missing-mailcont",
+      "step": "iard.merge_contact_client",
+      "stepLabel": "Fusionner les contacts client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_contact_client",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (MAILCONT)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "MAILCONT est obligatoire (multiValidate([rules.required])) MAIS, contrairement a MAILASSU, sans regex de format email reel dans le vrai schema : une valeur non-vide de n'importe quel format serait acceptee, seule l'absence/vacuite est rejetee.",
+      "samplePayload": {
+        "contact": [
+          { "CODEASSU": 550123, "NUMORDCO": 1, "NOM_CONT": "MARTIN Paul", "CODNATFO": "GERANT", "TELECONT": "0708091011" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_contact_client.error-missing-telecont",
+      "step": "iard.merge_contact_client",
+      "stepLabel": "Fusionner les contacts client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_contact_client",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (TELECONT)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELECONT est obligatoire (contrairement a TELEDELE qui est optionnel), mais aucun regex de format n'est applique dessus dans le schema reel.",
+      "samplePayload": {
+        "contact": [
+          { "CODEASSU": 550123, "NUMORDCO": 1, "NOM_CONT": "MARTIN Paul", "CODNATFO": "GERANT", "MAILCONT": "paul.martin@example.com" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_adresse_client.nominal",
+      "step": "iard.merge_adresse_client",
+      "stepLabel": "Fusionner les adresses client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_adresse_client",
+      "scenarioLabel": "Fusion reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le tableau adresse contient des objets {CODEASSU, NUMEADRE, TYPEADRE, ADREASSU, CODEVILL, CODEPAYS, CODEPOST, QUARADRE, SECTADRE, BOITPOST}. Selon le vrai schema addressFormSchema.ts : TYPEADRE, ADREASSU, CODEVILL, CODEPAYS, SECTADRE et QUARADRE sont TOUS obligatoires (multiValidate([rules.required])), sans regex de format. Seuls CODEPOST et BOITPOST sont optionnels. NUMEADRE n'est pas dans le schema (gere hors formulaire, comme identifiant).",
+      "samplePayload": {
+        "adresse": [
+          {
+            "CODEASSU": 550123,
+            "NUMEADRE": 1,
+            "TYPEADRE": "DOMICILE",
+            "ADREASSU": "12 rue des Fleurs",
+            "CODEVILL": "01",
+            "CODEPAYS": "CI",
+            "CODEPOST": "00225",
+            "QUARADRE": "Cocody",
+            "SECTADRE": "Secteur 3",
+            "BOITPOST": "BP 1234"
+          }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.merge_adresse_client.error-missing-adresse",
+      "step": "iard.merge_adresse_client",
+      "stepLabel": "Fusionner les adresses client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_adresse_client",
+      "scenarioLabel": "Echec - tableau adresse manquant",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans le tableau adresse, la fusion des adresses client ne peut pas etre effectuee.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.merge_adresse_client.error-missing-typeadre",
+      "step": "iard.merge_adresse_client",
+      "stepLabel": "Fusionner les adresses client", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/merge_adresse_client",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (TYPEADRE)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TYPEADRE est obligatoire, comme ADREASSU/CODEVILL/CODEPAYS/SECTADRE/QUARADRE : tous valides par multiValidate([rules.required]) uniquement dans le vrai addressFormSchema.ts, sans regex de format. Un champ absent ou vide declenche l'erreur de champ obligatoire pour n'importe lequel de ces 6 champs.",
+      "samplePayload": {
+        "adresse": [
+          { "CODEASSU": 550123, "ADREASSU": "12 rue des Fleurs", "CODEVILL": "01", "CODEPAYS": "CI", "SECTADRE": "Secteur 3", "QUARADRE": "Cocody" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.list-ville.nominal",
+      "step": "iard.list-ville",
+      "stepLabel": "Liste des villes", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/ville",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des villes disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-profession.nominal",
+      "step": "iard.list-profession",
+      "stepLabel": "Liste des profession", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/profession",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des professions disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-marque.nominal",
+      "step": "iard.list-marque",
+      "stepLabel": "Liste marque", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/marque",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des marques de vehicule disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-genre-automobile.nominal",
+      "step": "iard.list-genre-automobile",
+      "stepLabel": "Liste des genres automobile", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/genre/automobile",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CATERISQ (code categorie de risque) filtre les genres de vehicule automobile disponibles pour cette categorie.",
+      "samplePayload": { "CATERISQ": 211 }
+    },
+    {
+      "useCaseId": "iard.list-usag-automobile.nominal",
+      "step": "iard.list-usag-automobile",
+      "stepLabel": "Liste des usage automobile", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/usag/automobile",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CATERISQ et CODGENAU filtrent les usages disponibles pour la categorie de risque et le genre de vehicule donnes.",
+      "samplePayload": { "CATERISQ": 211, "CODGENAU": "VP" }
+    },
+    {
+      "useCaseId": "iard.list-type_vehicule.nominal",
+      "step": "iard.list-type_vehicule",
+      "stepLabel": "Liste type_vehicule", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/type_vehicule",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "MARQVEHI (marque de vehicule) filtre les types de vehicule disponibles pour cette marque.",
+      "samplePayload": { "MARQVEHI": "RENAULT" }
+    },
+    {
+      "useCaseId": "iard.list-garantie.nominal",
+      "step": "iard.list-garantie",
+      "stepLabel": "Liste des garanties", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/garantie",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODECATE (code categorie) et FORMCOUV (formule de couverture) filtrent les garanties disponibles pour cette categorie.",
+      "samplePayload": { "CODECATE": 210, "FORMCOUV": "" }
+    },
+    {
+      "useCaseId": "iard.list-compagnie.nominal",
+      "step": "iard.list-compagnie",
+      "stepLabel": "Liste des Companies", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/compagnie",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des compagnies disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-intermediaire.nominal",
+      "step": "iard.list-intermediaire",
+      "stepLabel": "Liste des intermediaires", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/intermediaire",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "COGRBROR (code groupe/courtier) et CODEBRAN (code branche) filtrent les intermediaires disponibles pour ce groupe et cette branche.",
+      "samplePayload": { "COGRBROR": 10, "CODEBRAN": 20 }
+    },
+    {
+      "useCaseId": "iard.list-categorie.nominal",
+      "step": "iard.list-categorie",
+      "stepLabel": "Liste des categories", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/categorie",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODBRAOR (code branche/organisme) et CODEINTE (code intermediaire) filtrent les categories de risque disponibles pour cet intermediaire.",
+      "samplePayload": { "CODBRAOR": 11, "CODEINTE": "100" }
+    },
+    {
+      "useCaseId": "iard.list-duree.nominal",
+      "step": "iard.list-duree",
+      "stepLabel": "Liste des Codes duree", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/duree",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODECATE (code categorie) et DATEEFFE (date d'effet) filtrent les durees de contrat disponibles pour cette categorie a cette date.",
+      "samplePayload": { "CODECATE": 210, "DATEEFFE": "01/01/2024" }
+    },
+    {
+      "useCaseId": "iard.list-type-contrat.nominal",
+      "step": "iard.list-type-contrat",
+      "stepLabel": "Liste des types contrat", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/type/contrat",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODECATE (code categorie) filtre les types de contrat disponibles pour cette categorie de risque.",
+      "samplePayload": { "CODECATE": 211 }
+    },
+    {
+      "useCaseId": "iard.list-convention.nominal",
+      "step": "iard.list-convention",
+      "stepLabel": "Liste des conventions", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/convention",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODEINTE (code intermediaire), CODECATE (code categorie) et DATESOUS (date de souscription) filtrent les conventions disponibles.",
+      "samplePayload": { "CODEINTE": 100, "CODECATE": 211, "DATESOUS": "01/01/2024" }
+    },
+    {
+      "useCaseId": "iard.list-regime-bonus.nominal",
+      "step": "iard.list-regime-bonus",
+      "stepLabel": "Liste des regimes", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/regime/bonus",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODECATE (code categorie) et DATEEFFE (date d'effet) filtrent les regimes de bonus-malus disponibles pour cette categorie a cette date.",
+      "samplePayload": { "CODECATE": 211, "DATEEFFE": "01/01/2024" }
+    },
+    {
+      "useCaseId": "iard.list-zone-circulation.nominal",
+      "step": "iard.list-zone-circulation",
+      "stepLabel": "Liste des zone de circulation", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/zone/circulation",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des zones de circulation disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-sexe.nominal",
+      "step": "iard.list-sexe",
+      "stepLabel": "Liste sexe", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/sexe",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des valeurs de sexe disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-situation_familiale.nominal",
+      "step": "iard.list-situation_familiale",
+      "stepLabel": "Liste situation_familiale", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/situation_familiale",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des situations familiales disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-activite.nominal",
+      "step": "iard.list-activite",
+      "stepLabel": "Liste activite", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/activite",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des activites disponibles.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-type_piece.nominal",
+      "step": "iard.list-type_piece",
+      "stepLabel": "Liste type_piece", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/type_piece",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "GENRASSU (genre d'assure, ex: PP pour personne physique) filtre les types de piece d'identite disponibles.",
+      "samplePayload": { "GENRASSU": "PP" }
+    },
+    {
+      "useCaseId": "iard.list-nationalite.nominal",
+      "step": "iard.list-nationalite",
+      "stepLabel": "Liste nationalite", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/list/nationalite",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des nationalites disponibles.",
+      "samplePayload": {}
+    }
+  ]
+}

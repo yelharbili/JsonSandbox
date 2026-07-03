@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/devis/garantie/quittance",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODEINTE" },
+      { "matchesJsonPath": "$.police.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "quittance": { "NUMEQUIT": 900601, "PRIMANNU": "80000.00000", "PRIMNETT": "63000.00000" }
+    }
+  }
+}

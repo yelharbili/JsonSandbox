@@ -1,0 +1,275 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.avn-search-pol.nominal",
+      "step": "iard.avn-search-pol",
+      "stepLabel": "1. Rechercher la police a modifier", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/search-pol",
+      "scenarioLabel": "Recherche reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Recherche la police en vigueur a modifier par avenant. Format reel filtres[] {KEY, VALE, OPER, TYPE} sur NUMEPOLI/CODEINTE/NOM_ASSU/REFEINTE/CODEASSU etc. Aucune validation Zod reelle trouvee sur ces champs de filtre (recherche libre).",
+      "samplePayload": {
+        "CODEMODU": 10,
+        "ALL": "O",
+        "NEXTNB": 0,
+        "status": "VD",
+        "filtres": [
+          { "KEY": "NUMEPOLI", "VALE": "100234", "OPER": "C", "TYPE": "T" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.avn-avenant-auto.nominal",
+      "step": "iard.avn-avenant-auto",
+      "stepLabel": "2. Creer l'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/avenant-auto",
+      "scenarioLabel": "Creation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "CODTYPAV (type avenant) et CODMOTAV (motif avenant) sont obligatoires (multiValidate([rules.required])), de meme que DATESOUS et DATEAVEN (obligatoires mais sans regle de format reelle active dans le vrai schema -- les regles de date etaient commentees). Tous les autres champs (TITRAVEN, COMMAVEN, MONACCAV, MONACCSU, COMAPPAC, COMGESAC, REFEAVEN, CODTIMDI, TIMBGRAD, MOACAVRI, NOMTIMDI, VALTIMDI) sont optionnels sans validation reelle. Le payload est enveloppe sous 'avenant', avec NUMEAVEN=null pour une creation.",
+      "samplePayload": {
+        "avenant": {
+          "NUMEPOLI": 100234,
+          "CODEINTE": 1,
+          "CODECATE": 12,
+          "CODEASSU": 550123,
+          "NUMEAVEN": null,
+          "CODTYPAV": "MOD",
+          "CODMOTAV": "CHGVEH",
+          "DATESOUS": "2026-07-02",
+          "DATEAVEN": "2026-07-02"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-avenant-auto.error-missing-codtypav",
+      "step": "iard.avn-avenant-auto",
+      "stepLabel": "2. Creer l'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/avenant-auto",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (CODTYPAV)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODTYPAV (type d'avenant) est obligatoire (multiValidate([rules.required])). Sans lui, impossible de determiner quel type de modification est demande.",
+      "samplePayload": {
+        "avenant": {
+          "NUMEPOLI": 100234,
+          "CODEINTE": 1,
+          "NUMEAVEN": null,
+          "CODMOTAV": "CHGVEH",
+          "DATESOUS": "2026-07-02",
+          "DATEAVEN": "2026-07-02"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-police-auto.nominal",
+      "step": "iard.avn-police-auto",
+      "stepLabel": "3. Modifier la police", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/police-auto",
+      "scenarioLabel": "Modification reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Reutilise le meme schema que policy/new (insurance-form-schema.ts avec isAvenant=true) : memes champs obligatoires DATEEFFE/DATESOUS/CODEDURE/UNITDURE/VALEDURE/CODEPERI/TYPECONT/NATUCONT/CODREGBM/CODTIMDI. DIFFERENCE CLE avec policy/new : DATEECHE reste obligatoire mais perd la regle dateNotPast -- un avenant peut porter une date d'echeance deja passee (alignee sur l'echeance reelle de la police existante), contrairement a une nouvelle police. Le payload est enveloppe : {avenant:{CODEINTE,NUMEPOLI,NUMEAVEN}, police:{...}, apporteur_contrat:[]}.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "police": {
+          "DATEEFFE": "2026-07-02", "DATESOUS": "2026-07-02", "CODEDURE": "AN", "UNITDURE": "A", "VALEDURE": "1", "DATEECHE": "2026-06-30", "CODEPERI": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "CODREGBM": "BM01", "BONUMALU": "1.00", "CODTIMDI": "T01", "NOMTIMDI": "500", "VALTIMDI": "500"
+        },
+        "apporteur_contrat": []
+      }
+    },
+    {
+      "useCaseId": "iard.avn-police-auto.error-missing-dateeche",
+      "step": "iard.avn-police-auto",
+      "stepLabel": "3. Modifier la police", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/police-auto",
+      "scenarioLabel": "Echec - champ obligatoire non saisi (DATEECHE)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "DATEECHE reste obligatoire pour un avenant (seule la regle dateNotPast est levee, pas le caractere obligatoire). Un champ absent ou vide est rejete.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "police": { "DATEEFFE": "2026-07-02", "DATESOUS": "2026-07-02", "CODEDURE": "AN", "UNITDURE": "A", "VALEDURE": "1", "CODEPERI": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "CODREGBM": "BM01", "CODTIMDI": "T01" }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-police-auto.nominal-past-echeance",
+      "step": "iard.avn-police-auto",
+      "stepLabel": "3. Modifier la police", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/police-auto",
+      "scenarioLabel": "Succes - echeance passee acceptee (specifique avenant)",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Contrairement a policy/new (ou DATEECHE doit etre >= aujourd'hui via rules.dateNotPast), un avenant accepte une DATEECHE dans le passe car elle doit pouvoir refleter l'echeance reelle d'une police deja en cours. Ce scenario demontre explicitement cette difference de regle par rapport au flux de creation.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "police": { "DATEEFFE": "2026-07-02", "DATESOUS": "2026-07-02", "CODEDURE": "AN", "UNITDURE": "A", "VALEDURE": "1", "DATEECHE": "2025-01-01", "CODEPERI": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "CODREGBM": "BM01", "CODTIMDI": "T01" }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-risque-auto.nominal",
+      "step": "iard.avn-risque-auto",
+      "stepLabel": "4. Modifier le vehicule", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/risque-auto",
+      "scenarioLabel": "Modification reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Reutilise le schema risque de risk/new (memes regles NUMECHAS alphanumerique, TELEASSU/TELEDELE telephone, MAILASSU/MAILDELE email) mais ajoute 3 regles croisees SPECIFIQUES A L'AVENANT absentes du flux de creation : CAPRIS02 (valeur venale) doit etre < CAPRIS01 (valeur neuf), NOMPLAIN (places PTAC) doit etre <= NOMBPLAC (places), DATE_MEC (mise en circulation) doit etre <= DATEEFFE de la police. Le payload envoie une mise a jour filtree (pas un objet complet) enveloppee sous {risk:{...}, avenant:{NUMEPOLI,CODEINTE,NUMEAVEN}}.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "CODERISQ": 5001, "MARQVEHI": "TOYOTA", "NUMEIMMA": "1234-AB-01", "CAPRIS01": "8000000", "CAPRIS02": "6000000", "NOMBPLAC": 5, "NOMPLAIN": 5, "DATE_MEC": "2020-01-01" }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-risque-auto.error-valeur-venale-superieure",
+      "step": "iard.avn-risque-auto",
+      "stepLabel": "4. Modifier le vehicule", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/risque-auto",
+      "scenarioLabel": "Echec - valeur venale superieure a la valeur neuf (CAPRIS02)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Regle croisee specifique a l'avenant (superRefine, build-dynamic-schema.ts) : CAPRIS02 (valeur venale) doit etre strictement inferieure a CAPRIS01 (valeur a neuf). Message reel : valeur_venale_inf_neuf.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "CODERISQ": 5001, "CAPRIS01": "5000000", "CAPRIS02": "7000000" }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-risque-auto.error-places-pta-superieures",
+      "step": "iard.avn-risque-auto",
+      "stepLabel": "4. Modifier le vehicule", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/risque-auto",
+      "scenarioLabel": "Echec - places PTA superieures aux places declarees (NOMPLAIN)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Regle croisee specifique a l'avenant : NOMPLAIN (nombre de places indemnisees PTA) doit etre inferieur ou egal a NOMBPLAC (nombre de places du vehicule). Message reel : places_pta_inf_places.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "CODERISQ": 5001, "NOMBPLAC": 5, "NOMPLAIN": 7 }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-risque-auto.error-date-mec-posterieure",
+      "step": "iard.avn-risque-auto",
+      "stepLabel": "4. Modifier le vehicule", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/risque-auto",
+      "scenarioLabel": "Echec - date de mise en circulation posterieure a la date d'effet",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Regle croisee specifique a l'avenant : DATE_MEC (mise en circulation du vehicule) doit etre anterieure ou egale a la DATEEFFE de la police/avenant. Message reel : date_mec_ant_effet.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "CODERISQ": 5001, "DATE_MEC": "2027-01-01" }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-garantie-calc.nominal",
+      "step": "iard.avn-garantie-calc",
+      "stepLabel": "5. Recalculer la prime", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/garantie/calc",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Aucune validation Zod cote client trouvee (appel programmatique depuis l'ecran garanties, pas un formulaire saisi). Payload enveloppe {avenant:{CODEINTE,NUMEPOLI,NUMEAVEN}, risk:{risk_gara:[...]}}, structure identique a risk/calculate du flux de creation.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "risk_gara": [{ "CODECATE": 1, "CODEGARA": "RC", "IS_CHECKED": true }] }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-quit-auto.nominal",
+      "step": "iard.avn-quit-auto",
+      "stepLabel": "6. Generer la quittance d'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/quit-auto",
+      "scenarioLabel": "Generation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Verification cote client (pas Zod, controle imperatif) : risk_gara doit contenir au moins une garantie selectionnee, sinon 'No warranties selected'. Payload enveloppe {avenant:{CODEINTE,NUMEPOLI,NUMEAVEN}, risk:{risk_gara:[...]}}.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "risk_gara": [{ "CODECATE": 1, "CODEGARA": "RC", "IS_CHECKED": true }] }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-quit-auto.error-no-warranty",
+      "step": "iard.avn-quit-auto",
+      "stepLabel": "6. Generer la quittance d'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/quit-auto",
+      "scenarioLabel": "Echec - aucune garantie selectionnee",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Le vrai frontend bloque cote client avant meme l'appel si risk_gara est vide ou absent ('No warranties selected'). Ce sandbox reproduit la meme regle cote serveur pour un test API direct.",
+      "samplePayload": {
+        "avenant": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 },
+        "risk": { "risk_gara": [] }
+      }
+    },
+    {
+      "useCaseId": "iard.avn-validation.nominal",
+      "step": "iard.avn-validation",
+      "stepLabel": "7. Valider l'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/validation",
+      "scenarioLabel": "Validation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le schema reel (quittanceFormSchema) est un schema d'affichage pur, sans aucune regle Zod active -- champ libre. NUMEAVEN identifie l'avenant a valider (equivalent de CODEINTE/NUMEPOLI pour policy/validate en creation).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1 }
+    },
+    {
+      "useCaseId": "iard.avn-validation.error-missing-numeaven",
+      "step": "iard.avn-validation",
+      "stepLabel": "7. Valider l'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/avn/validation",
+      "scenarioLabel": "Echec - reference avenant manquante (NUMEAVEN)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "NUMEAVEN est obligatoire pour identifier quel avenant valider -- sans lui, impossible de savoir quelle modification finaliser.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.list-type-avenant.nominal",
+      "step": "iard.list-type-avenant",
+      "stepLabel": "Liste des types d'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/list/type-avenant",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des types d'avenant disponibles (ex: MOD pour modification, RES pour resiliation).",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-motif-avenant.nominal",
+      "step": "iard.list-motif-avenant",
+      "stepLabel": "Liste des motifs d'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/list/motif-avenant",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des motifs d'avenant disponibles (ex: CHGVEH pour changement de vehicule).",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-motif-annulation.nominal",
+      "step": "iard.list-motif-annulation",
+      "stepLabel": "Liste des motifs d'annulation", "moduleGroup": "Avenant",
+      "servicePath": "/iard/list/motif/annulation",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des motifs d'annulation de police disponibles. L'annulation est geree comme un type particulier d'avenant dans le systeme reel.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.list-status-av.nominal",
+      "step": "iard.list-status-av",
+      "stepLabel": "Liste des statuts de projet d'avenant", "moduleGroup": "Avenant",
+      "servicePath": "/iard/list/status-av",
+      "scenarioLabel": "Liste reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la liste des statuts possibles pour un projet d'avenant (ex: brouillon, valide).",
+      "samplePayload": {}
+    }
+  ]
+}

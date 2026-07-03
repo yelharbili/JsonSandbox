@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/projets",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.ALL" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "projets": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEAVEN": 1, "CODTYPAV": "MOD", "STATPROJ": "PI", "NOM_ASSU": "DUPONT Jean" }
+      ]
+    }
+  }
+}

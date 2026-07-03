@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/police/duplicate-risque",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" },
+      { "matchesJsonPath": "$.CODERISQ" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "risk": { "CODERISQ": 5099, "CATERISQ": "VU", "LIBECATE": "Vehicules utilitaires legers" }
+    }
+  }
+}

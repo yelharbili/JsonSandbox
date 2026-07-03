@@ -1,0 +1,24 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/garantie/calc",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.avenant.NUMEAVEN" },
+      { "matchesJsonPath": "$.risk.risk_gara" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "risque": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODERISQ": 5001 },
+      "PRIMANNU": "135000.00000",
+      "PRIMNETT": "108500.00000",
+      "garantie": [
+        { "CODEGARA": "RC", "LIBEGARA": "Responsabilite Civile", "MONTGARA": "45000.00000" }
+      ]
+    }
+  }
+}

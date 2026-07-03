@@ -1,0 +1,155 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.afnf-police-auto.nominal",
+      "step": "iard.afnf-police-auto",
+      "stepLabel": "1. Creer la police flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/police/auto",
+      "scenarioLabel": "Creation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Meme regle que la police mono (iard.policy-new) : le formulaire PoliceForm est partage entre mono et flotte, seul le flag isFlotte=true et la route /afnf distinguent le mode flotte cote frontend. police.CODECATE reste obligatoire.",
+      "samplePayload": {
+        "police": {
+          "CODECATE": "12", "DATEEFFE": "2026-07-01", "DATESOUS": "2026-07-01", "CODEDURE": "AN", "UNITDURE": "A", "VALEDURE": "1", "DATEECHE": "2027-06-30", "CODEPERI": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "FLAGFLOT": "O"
+        },
+        "assure": {
+          "GENRASSU": "PM", "CODEQUAL": "Q01", "RAISSOCI": "TRANSPORT IVOIRE SA", "CODEVILL": "01", "NUI": "CI987654321", "TELEASSU": "0708091011", "MAILASSU": "contact@transport-ivoire.ci"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.afnf-police-auto.error-missing-category",
+      "step": "iard.afnf-police-auto",
+      "stepLabel": "1. Creer la police flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/police/auto",
+      "scenarioLabel": "Echec - categorie de risque manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Comme en mono, police.CODECATE est obligatoire pour creer la police, flotte ou non : \"Categorie non rensignee\".",
+      "samplePayload": { "police": { "DATEEFFE": "2026-07-01", "FLAGFLOT": "O" } }
+    },
+    {
+      "useCaseId": "iard.afnf-vehicule-auto.nominal",
+      "step": "iard.afnf-vehicule-auto",
+      "stepLabel": "2. Ajouter un vehicule a la flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/vehicule/auto",
+      "scenarioLabel": "Ajout reussi (1 appel par vehicule)",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Contrairement a un envoi en tableau, chaque vehicule de la flotte est ajoute via un appel individuel a ce endpoint (meme enveloppe {police, risk} qu'en mono). Le meme insurance-form-schema.ts (Zod) que le vehicule mono s'applique champ par champ : MARQVEHI/TYPEVEHI/NUMEIMMA/NUMECHAS (alphanumerique), PUISVEHI/POIDVEHI/CYLIVEHI/NUMEMOTE/NOMBPLAC (numerique), DATE_MEC (date), TELEASSU/TELEDELE (telephone reel /^(\\+?\\d{10,15})$/), MAILASSU/MAILDELE (email). L'interface cote sandbox exige au minimum 2 vehicules avant de pouvoir avancer (regle isFlotteValid), mais cette regle est verifiee cote client existant de orass-iard-web, pas au niveau de cet appel API unitaire.",
+      "samplePayload": {
+        "police": { "CODEINTE": 1, "NUMEPOLI": 100501 },
+        "risk": {
+          "MARQVEHI": "TOYOTA", "TYPEVEHI": "HILUX", "NUMEIMMA": "5678-CD-01", "NUMECHAS": "CHS001122", "PUISVEHI": 9, "POIDVEHI": 2200, "CYLIVEHI": 2400, "NUMEMOTE": "MOT0011", "NOMBPLAC": 5, "DATE_MEC": "2022-03-15", "CODGENAU": "VU", "CODUSAAU": "TRANSPORT",
+          "risk_cd": [ { "NOMCONDU": "KOFFI", "PRENCONDU": "Yao", "NUMEPERMIS": "P998877" } ],
+          "risk_cara": [ { "CODECARA": "PLAFOND", "VALECARA": "5000000" } ]
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.afnf-vehicule-auto.error-missing-policy",
+      "step": "iard.afnf-vehicule-auto",
+      "stepLabel": "2. Ajouter un vehicule a la flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/vehicule/auto",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police (CODEINTE/NUMEPOLI), impossible de rattacher un vehicule a la flotte : \"Objet police non renseigne\".",
+      "samplePayload": { "risk": { "MARQVEHI": "TOYOTA" } }
+    },
+    {
+      "useCaseId": "iard.afnf-vehicule-auto.error-invalid-phone",
+      "step": "iard.afnf-vehicule-auto",
+      "stepLabel": "2. Ajouter un vehicule a la flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/vehicule/auto",
+      "scenarioLabel": "Echec - telephone assure invalide (TELEASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELEASSU doit respecter le regex reel /^(\\+?\\d{10,15})$/, identique au vehicule mono (meme schema Zod insurance-form-schema.ts partage entre mono et flotte).",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100501 }, "risk": { "MARQVEHI": "TOYOTA", "TELEASSU": "AB-CD-EF" } }
+    },
+    {
+      "useCaseId": "iard.afnf-garantie-calc.nominal",
+      "step": "iard.afnf-garantie-calc",
+      "stepLabel": "3. Calculer la prime du vehicule", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/garantie/calc",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Ce endpoint est appele par vehicule (pas de facon groupee), a la fois pour le calcul de prime et pour l'etape garanties/caracteristiques du popup vehicule (meme route /afnf/garantie/calc reutilisee pour les deux etapes cote frontend, orass-iard-web use-flotte popup_stepper.tsx). La reponse inclut le tableau caracteristique qui est fusionne dans le vehicule concerne.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100501 }, "risk": { "CODERISQ": 5001, "CODGENAU": "VU" } }
+    },
+    {
+      "useCaseId": "iard.afnf-garantie-calc.error-forbidden-guarantee-combination",
+      "step": "iard.afnf-garantie-calc",
+      "stepLabel": "3. Calculer la prime du vehicule", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/garantie/calc",
+      "scenarioLabel": "Echec - combinaison de garanties interdite",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Comme en mono (iard.risk-calculate), certaines combinaisons de genre de vehicule (CODGENAU) sont incompatibles avec les garanties demandees.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100501 }, "risk": { "CODERISQ": 5001, "CODGENAU": "INCOMPATIBLE" } }
+    },
+    {
+      "useCaseId": "iard.afnf-garantie-quittance.nominal",
+      "step": "iard.afnf-garantie-quittance",
+      "stepLabel": "4. Generer la quittance de la flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/garantie/quittance",
+      "scenarioLabel": "Generation reussie (appel unique pour toute la flotte)",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Contrairement aux etapes vehicule/garantie qui sont appelees une fois par vehicule, la quittance flotte est generee en UN SEUL appel pour l'ensemble de la police, avec un tableau apporteur_contrat (courtiers/apporteurs et taux de commission). Cet appel n'est declenche que si la flotte contient au moins 2 vehicules valides (regle isFlotteValid cote orass-iard-web).",
+      "samplePayload": {
+        "police": { "CODEINTE": 1, "NUMEPOLI": 100501 },
+        "apporteur_contrat": [
+          { "TYPEAPPO": "COURTIER", "CODAPPIN": "APP001", "CODEGARA": "RC", "TACOAPPR": "10.00", "TACOAPAC": "10.00", "MOCOAPAC": "50000", "TACOGEPR": "2.00", "TACOGEAC": "2.00", "MOCOGEAC": "10000", "MONACCSU": "0", "FLAAPPPR": "O" }
+        ]
+      }
+    },
+    {
+      "useCaseId": "iard.afnf-garantie-quittance.error-missing-policy",
+      "step": "iard.afnf-garantie-quittance",
+      "stepLabel": "4. Generer la quittance de la flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/garantie/quittance",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police (CODEINTE/NUMEPOLI), la quittance de la flotte ne peut pas etre generee.",
+      "samplePayload": { "apporteur_contrat": [] }
+    },
+    {
+      "useCaseId": "iard.afnf-validate-auto.nominal",
+      "step": "iard.afnf-validate-auto",
+      "stepLabel": "5. Valider la police flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/validate-auto",
+      "scenarioLabel": "Validation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le flag FLAGFLOT='O' sur la police est le vrai discriminant backend qui route vers /afnf/validate-auto plutot que /afn/validate-auto (mono) au moment de la validation finale (use-validate-action.ts).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501 }
+    },
+    {
+      "useCaseId": "iard.afnf-validate-auto.error-missing-policy-reference",
+      "step": "iard.afnf-validate-auto",
+      "stepLabel": "5. Valider la police flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/afnf/validate-auto",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODEINTE et NUMEPOLI sont tous les deux obligatoires pour identifier la police flotte a valider, comme en mono.",
+      "samplePayload": { "CODEINTE": 1 }
+    },
+    {
+      "useCaseId": "iard.list-categorie-autof.nominal",
+      "step": "iard.list-categorie-autof",
+      "stepLabel": "Liste des categories de vehicules flotte", "moduleGroup": "Flotte",
+      "servicePath": "/iard/list/categorie-autof",
+      "scenarioLabel": "Recuperation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Liste des categories de vehicules specifiques a la flotte automobile, filtree par code de branche (CODBRAOR=11, valeur figee cote frontend use-categories-flotte.ts) et par CODEINTE (courtier/intermediaire). Ne se declenche que si CODEINTE est fourni.",
+      "samplePayload": { "CODBRAOR": 11, "CODEINTE": 1 }
+    }
+  ]
+}

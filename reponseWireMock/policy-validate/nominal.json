@@ -1,0 +1,34 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/policy/validate",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "police": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "CODEPOLI": "AU-2026-00981234", "DATEEFFE": "01/07/2026 00:00:00", "CODECATE": 12 }
+      ],
+      "quittance": [
+        {
+          "codeinte": 1, "numepoli": 100234, "numeaven": 0, "numequit": 780001,
+          "codtypqu": "AN", "primtota": "125000.00000", "primnett": "98500.00000"
+        }
+      ],
+      "detail_quittance": [],
+      "detail_commission": [],
+      "coassurance": [],
+      "garantie": [
+        { "CODEGARA": "RC", "LIBEGARA": "Responsabilite Civile", "MONTGARA": "45000.00000" },
+        { "CODEGARA": "DEFENSE", "LIBEGARA": "Defense et Recours", "MONTGARA": "12000.00000" }
+      ],
+      "apporteur_contrat": []
+    }
+  }
+}

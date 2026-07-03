@@ -1,0 +1,20 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/list/categorie-autof",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "lov": [
+        { "CODECATE": "12", "LIBECATE": "Vehicules utilitaires legers", "FLAGFABE": "O", "FLAG_ASV": "N" },
+        { "CODECATE": "13", "LIBECATE": "Camions", "FLAGFABE": "N", "FLAG_ASV": "O" }
+      ]
+    }
+  }
+}

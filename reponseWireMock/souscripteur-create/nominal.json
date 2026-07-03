@@ -1,0 +1,30 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/souscripteur/create",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.RAISSOCI" },
+      { "matchesJsonPath": "$.PRENASSU" },
+      { "matchesJsonPath": { "expression": "$.TELEASSU", "matches": "^(\\+?\\d{10,15})$" } },
+      { "matchesJsonPath": { "expression": "$.TELPORAS", "matches": "^(\\+?\\d{10,15})$" } },
+      { "matchesJsonPath": { "expression": "$.MAILASSU", "matches": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" } }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "CODEASSU": 550123,
+      "GENRASSU": "PP",
+      "SEXEASSU": "M",
+      "RAISSOCI": "DUPONT",
+      "PRENASSU": "Jean",
+      "TELEASSU": "0708091011",
+      "TELPORAS": "0708091011",
+      "MAILASSU": "jean.dupont@example.com",
+      "DATECREA": "1990-05-12"
+    }
+  }
+}

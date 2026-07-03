@@ -1,0 +1,235 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.cons-police_all.nominal",
+      "step": "iard.cons-police_all",
+      "stepLabel": "Consulter une police existante", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/cons/police_all",
+      "scenarioLabel": "Consultation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne le detail complet d'une police (assure, avenants, risques, garanties, quittances, apporteurs) a partir de CODEINTE/NUMEPOLI. Utilise par le composant reel Consult (src/shared/consulter/index.tsx), path reel /cons/police_all (alias de la procedure cons_police_all, distinct de l'alias canonique 'policy/consult' du meme backend).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.cons-police_all.error-missing-policy-reference",
+      "step": "iard.cons-police_all",
+      "stepLabel": "Consulter une police existante", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/cons/police_all",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODEINTE et NUMEPOLI sont tous les deux obligatoires pour identifier la police a consulter.",
+      "samplePayload": { "CODEINTE": 1 }
+    },
+    {
+      "useCaseId": "iard.afn-modif-auto.nominal",
+      "step": "iard.afn-modif-auto",
+      "stepLabel": "Modifier une police (mono)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/afn/modif/auto",
+      "scenarioLabel": "Chargement reussi pour modification",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Charge une police mono existante pour edition (use-create-deal.ts, use-duplicate-action.ts). La reponse hydrate tout le formulaire d'edition : police, risk (risk/garantie/conducteur), apporteur_contrat, assure, quittance.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.afn-modif-auto.error-missing-policy",
+      "step": "iard.afn-modif-auto",
+      "stepLabel": "Modifier une police (mono)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/afn/modif/auto",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODEINTE/NUMEPOLI obligatoires pour charger une police en modification.",
+      "samplePayload": { "CODEINTE": 1 }
+    },
+    {
+      "useCaseId": "iard.afnf-modif-auto.nominal",
+      "step": "iard.afnf-modif-auto",
+      "stepLabel": "Modifier une police (flotte)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/afnf/modif/auto",
+      "scenarioLabel": "Chargement reussi pour modification",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Variante flotte de afn/modif/auto (isFlotte true cote frontend selectionne ce path).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501 }
+    },
+    {
+      "useCaseId": "iard.police-duplicate.nominal",
+      "step": "iard.police-duplicate",
+      "stepLabel": "Dupliquer une police", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/duplicate",
+      "scenarioLabel": "Duplication reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Duplique une police existante (use-duplicate-action.ts). La reponse contient NUMEPOLI/CODEINTE de la nouvelle police et un tableau projets avec FLAGFLOT/FLAGDEVI qui determinent la redirection frontend (mono, flotte ou devis).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.police-duplicate.error-missing-policy",
+      "step": "iard.police-duplicate",
+      "stepLabel": "Dupliquer une police", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/duplicate",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODEINTE/NUMEPOLI obligatoires pour dupliquer une police.",
+      "samplePayload": { "CODEINTE": 1 }
+    },
+    {
+      "useCaseId": "iard.police-duplicate-risque.nominal",
+      "step": "iard.police-duplicate-risque",
+      "stepLabel": "Dupliquer un vehicule (risque)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/duplicate-risque",
+      "scenarioLabel": "Duplication reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Duplique un vehicule/risque au sein d'une police (flotte, use-flotte.tsx handleDuplicate). Necessite CODERISQ en plus de CODEINTE/NUMEPOLI.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501, "CODERISQ": 5001 }
+    },
+    {
+      "useCaseId": "iard.police-duplicate-risque.error-missing-risk",
+      "step": "iard.police-duplicate-risque",
+      "stepLabel": "Dupliquer un vehicule (risque)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/duplicate-risque",
+      "scenarioLabel": "Echec - reference risque manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODERISQ obligatoire pour identifier le vehicule a dupliquer.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501 }
+    },
+    {
+      "useCaseId": "iard.police-delete-risque.nominal",
+      "step": "iard.police-delete-risque",
+      "stepLabel": "Supprimer un vehicule (risque)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/delete-risque",
+      "scenarioLabel": "Suppression reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Supprime un vehicule/risque d'une police (flotte, use-flotte.tsx handleDelete). Aucun champ de reponse n'est consomme cote frontend (mise a jour purement locale de l'etat apres succes).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501, "CODERISQ": 5001 }
+    },
+    {
+      "useCaseId": "iard.police-delete-risque.error-missing-risk",
+      "step": "iard.police-delete-risque",
+      "stepLabel": "Supprimer un vehicule (risque)", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/delete-risque",
+      "scenarioLabel": "Echec - reference risque manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODERISQ obligatoire pour identifier le vehicule a supprimer.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100501 }
+    },
+    {
+      "useCaseId": "iard.police-caract-risque.nominal",
+      "step": "iard.police-caract-risque",
+      "stepLabel": "Recuperer les caracteristiques obligatoires d'une categorie", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/police/caract-risque",
+      "scenarioLabel": "Recuperation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Retourne la configuration des champs caracteristiques obligatoires pour une categorie de risque donnee (use-flotte.tsx handleAdd), utilise pour construire dynamiquement le formulaire d'ajout de vehicule flotte.",
+      "samplePayload": { "CODECATE": "12" }
+    },
+    {
+      "useCaseId": "iard.afn-coas-auto.nominal",
+      "step": "iard.afn-coas-auto",
+      "stepLabel": "Gerer la coassurance", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/afn/coas-auto",
+      "scenarioLabel": "Enregistrement reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "NOTE DE FIDELITE : le point d'appel exact n'a pas ete trouve avec certitude dans le code source (le formulaire de coassurance, co-assurance.tsx/Usecoassurancehandlers.ts, sauvegarde via un callback onSave fourni par le parent). Le path /afn/coas-auto figure comme valeur par defaut coassuranceEndpoint dans src/shared/editer/components/quittance/index.tsx, ce qui indique un usage probable mais non confirme a 100% par un site d'appel direct. Champs du formulaire (CoassuranceProps) : CODEINTE, NUMEPOLI, CODECOAS (code compagnie co-assureur), AVENMODI, TAUXPART (taux de participation, %), FLAGAPER, MONTACCE, MONTAPER, REFEPOLI, FLAGANNU, FLAGESPO, TAFRGEPO.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODECOAS": "02", "TAUXPART": "30.00", "REFEPOLI": "REF-COAS-001", "MONTACCE": "0", "MONTAPER": "0" }
+    },
+    {
+      "useCaseId": "iard.atdi.nominal",
+      "step": "iard.atdi",
+      "stepLabel": "Demander une ATDI", "moduleGroup": "Documents",
+      "servicePath": "/iard/atdi",
+      "scenarioLabel": "Demande reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Demande une ATDI (attestation/document lie au timbre) pour un vehicule (useListEtatTabs.ts callAtdi, module stock/list_etat). Champs : parametres d'origine du document + IDENPERM, IDENPARA (NUMETACA de l'etat selectionne).",
+      "samplePayload": { "IDENPERM": "PERM001", "IDENPARA": "ETAT01" }
+    },
+    {
+      "useCaseId": "iard.atdi-check.nominal",
+      "step": "iard.atdi-check",
+      "stepLabel": "Verifier le statut d'une ATDI", "moduleGroup": "Documents",
+      "servicePath": "/iard/atdi-check",
+      "scenarioLabel": "Verification reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Verifie le statut d'une demande ATDI en cours (callAtdiCheck). Retourne un tableau attestations avec NUMATTDI, LIBNATAT, NUMEIMMA, DATEFFAT, DATECHAT.",
+      "samplePayload": { "IDENPERM": "PERM001" }
+    },
+    {
+      "useCaseId": "iard.get-attestation.nominal",
+      "step": "iard.get-attestation",
+      "stepLabel": "Obtenir l'attestation d'un risque", "moduleGroup": "Documents",
+      "servicePath": "/iard/get-attestation",
+      "scenarioLabel": "Recuperation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "NOTE DE FIDELITE : aucun site d'appel direct n'a ete trouve dans le composant Attestation (src/shared/consulter/components/Attestation/index.tsx) -- celui-ci se contente d'afficher une prop attestations recue du parent (deja incluse dans la reponse de policy/consult). Ce endpoint existe cote backend (get_attestation_risque) mais son point d'appel reel cote frontend n'a pas ete localise avec certitude ; conserve au catalogue pour fidelite au routage backend reel. Champs attendus en reponse : NUMATTLO, NUMATTPP, DATEFFATT, DATECHATT, CATPP.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODERISQ": 5001 }
+    },
+    {
+      "useCaseId": "iard.encaisser-quittance.nominal",
+      "step": "iard.encaisser-quittance",
+      "stepLabel": "Encaisser une quittance", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/encaisser/quittance",
+      "scenarioLabel": "Encaissement reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Encaisse le paiement d'une quittance (PaiementProcess.tsx, module consultation/payes). Le payload complet (montant, mode de paiement, reference quittance) est construit en amont dans le formulaire de paiement.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234, "NUMEQUIT": 900234, "MONTPAYE": "80000.00000", "CODEMODP": "ESP" }
+    },
+    {
+      "useCaseId": "iard.encaisser-quittance.error-missing-receipt",
+      "step": "iard.encaisser-quittance",
+      "stepLabel": "Encaisser une quittance", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/encaisser/quittance",
+      "scenarioLabel": "Echec - reference quittance manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "NUMEQUIT est obligatoire pour identifier la quittance a encaisser.",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234, "MONTPAYE": "80000.00000" }
+    },
+    {
+      "useCaseId": "iard.premium-date-effect.nominal",
+      "step": "iard.premium-date-effect",
+      "stepLabel": "Calculer la date d'effet", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/premium/date/effect",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Calcule la date d'effet d'une police a partir de la categorie et de la date de souscription (use-policy-section.tsx, appel avec le path litteral 'premium/date/effect' -- seul endpoit du lot a utiliser directement l'alias canonique plutot qu'un path legacy). Requete : {CODECATE, DATESOUS, CODTYPAV}. Reponse : {DATEEFFE}.",
+      "samplePayload": { "CODECATE": "12", "DATESOUS": "2026-07-03", "CODTYPAV": "" }
+    },
+    {
+      "useCaseId": "iard.premium-date-maturity.nominal",
+      "step": "iard.premium-date-maturity",
+      "stepLabel": "Calculer la date d'echeance", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/premium/date/maturity",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Calcule la date d'echeance a partir de la date d'effet et de la duree (use-policy-section.tsx). Requete : {DATEEFFE, CODEDURE, VALEDURE, UNITDURE}. Reponse : {DATEECHE}.",
+      "samplePayload": { "DATEEFFE": "2026-07-03", "CODEDURE": "AN", "VALEDURE": "1", "UNITDURE": "A" }
+    },
+    {
+      "useCaseId": "iard.premium-date-check.nominal",
+      "step": "iard.premium-date-check",
+      "stepLabel": "Verifier une date d'effet", "moduleGroup": "Gestion de portefeuille",
+      "servicePath": "/iard/premium/date/check",
+      "scenarioLabel": "Verification (endpoint sans usage frontend confirme)",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "NOTE DE FIDELITE : aucun appel a ce endpoint (controle_date_effet) n'a ete trouve nulle part dans le code source de orass-iard-web -- route backend confirmee existante (platform_configs.json) mais non utilisee par le frontend actuel. Conserve au catalogue pour fidelite au routage reel, avec cette mention explicite plutot qu'une regle metier inventee.",
+      "samplePayload": { "DATEEFFE": "2026-07-03" }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.devis-police-auto.nominal",
+      "step": "iard.devis-police-auto",
+      "stepLabel": "1. Simuler la police (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/police/auto",
+      "scenarioLabel": "Simulation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le devis (simulation de police) est un flux distinct de la Nouvelle Affaire Mono (route reelle orass-iard-web : auto/currency/mono -> pages/devis/create-mono). Un devis ne constitue pas un contrat engageant : il peut etre calcule, imprime, puis converti en vraie police via le bouton Souscription (permission SOUSC_POLICE) qui ouvre le flux Nouvelle Affaire Mono reel avec le flag isdevis. police.CODECATE reste obligatoire comme en mono.",
+      "samplePayload": {
+        "police": {
+          "CODE_CIE": "01", "CODEINTE": 1, "NUMEPOLI": null, "REFEINTE": "REF-DEVIS-001", "CODEASSU": 0, "CODECATE": "12",
+          "DATESOUS": "2026-07-03", "DATEEFFE": "2026-07-03", "DATEECHE": "2027-07-02", "CODEDURE": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "CODTYPTA": "TP01", "VALEDURE": "1", "UNITDURE": "A"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.devis-police-auto.error-missing-category",
+      "step": "iard.devis-police-auto",
+      "stepLabel": "1. Simuler la police (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/police/auto",
+      "scenarioLabel": "Echec - categorie de risque manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Comme en Nouvelle Affaire Mono, police.CODECATE est obligatoire, meme pour une simple simulation : \"Categorie non rensignee\".",
+      "samplePayload": { "police": { "CODEINTE": 1, "DATEEFFE": "2026-07-03" } }
+    },
+    {
+      "useCaseId": "iard.devis-vehicule-auto.nominal",
+      "step": "iard.devis-vehicule-auto",
+      "stepLabel": "2. Ajouter le vehicule (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/vehicule/auto",
+      "scenarioLabel": "Ajout reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le formulaire vehicule du devis utilise un schema Zod dedie (pages/devis/create-mono/components/vehicle/vehicle-form-schema.ts, makeVehicleSchema) distinct du schema mono, mais reutilise les memes regles de base (rules.phone, rules.email, etc.) de packages/orass-ui/src/lib/validation.ts. Les champs obligatoires/numeriques/date sont determines dynamiquement a partir des caracteristiques (col_risque : TYPECARA D/E/V -> date/numerique, OBLICARA='O' -> requis).",
+      "samplePayload": {
+        "police": { "CODEINTE": 1, "NUMEPOLI": 100601 },
+        "risk": {
+          "CODEINTE": 1, "NUMEPOLI": 100601, "MARQVEHI": "TOYOTA", "TYPEVEHI": "COROLLA", "NUMEIMMA": "9012-EF-01", "NUMECHAS": "CHS002233", "DATE_MEC": "2021-01-10",
+          "CARRVEHI": "BERLINE", "CODGENAU": "VP", "CODUSAAU": "PERSO", "PUISVEHI": 7, "POIDVEHI": 1200, "CYLIVEHI": 1600, "NUMEMOTE": "MOT0022", "NOMBPLAC": 5,
+          "SEXERISQ": "M", "DATENAIS": "1988-04-20", "CODTYPPE": "B", "NUMEPERM": "P112233", "DATDELPE": "2010-06-01", "LIEUPERM": "Abidjan"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.devis-vehicule-auto.error-missing-policy",
+      "step": "iard.devis-vehicule-auto",
+      "stepLabel": "2. Ajouter le vehicule (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/vehicule/auto",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police (CODEINTE/NUMEPOLI), impossible de rattacher un vehicule au devis : \"Objet police non renseigne\".",
+      "samplePayload": { "risk": { "MARQVEHI": "TOYOTA" } }
+    },
+    {
+      "useCaseId": "iard.devis-garantie-calc.nominal",
+      "step": "iard.devis-garantie-calc",
+      "stepLabel": "3. Calculer la prime (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/garantie/calc",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Meme mecanique de calcul que la Nouvelle Affaire Mono (endpoint distinct mais logique metier equivalente), utilisee dans l'etape garanties/caracteristiques partagee du devis.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100601 }, "risk": { "CODERISQ": 6001, "CODGENAU": "VP" } }
+    },
+    {
+      "useCaseId": "iard.devis-garantie-calc.error-forbidden-guarantee-combination",
+      "step": "iard.devis-garantie-calc",
+      "stepLabel": "3. Calculer la prime (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/garantie/calc",
+      "scenarioLabel": "Echec - combinaison de garanties interdite",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Comme en mono, certaines combinaisons de genre de vehicule (CODGENAU) sont incompatibles avec les garanties demandees (code erreur 543).",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100601 }, "risk": { "CODERISQ": 6001, "CODGENAU": "INCOMPATIBLE" } }
+    },
+    {
+      "useCaseId": "iard.devis-risque-auto-opc.nominal",
+      "step": "iard.devis-risque-auto-opc",
+      "stepLabel": "Modifier une option de garantie (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/risque/auto-opc",
+      "scenarioLabel": "Mise a jour reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Met a jour une option de couverture (CODEOPTC) sur le vehicule du devis, depuis l'etape garanties/caracteristiques (apiEndpoints.updateCoverageOption).",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100601 }, "risk": { "CODERISQ": 6001 }, "CODEOPTC": "OPT01", "VALEOPTC": "O" }
+    },
+    {
+      "useCaseId": "iard.devis-garantie-quittance.nominal",
+      "step": "iard.devis-garantie-quittance",
+      "stepLabel": "4. Generer la quittance (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/garantie/quittance",
+      "scenarioLabel": "Generation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Genere la quittance du devis a partir de police.CODEINTE et police.NUMEPOLI. Contrairement a la Nouvelle Affaire Mono, le bouton 'Valider' (persistance definitive) est masque sur cette etape pour un devis (showValidateButton=false) : seuls impression, jointure et modification restent disponibles, car un devis n'est jamais valide directement comme contrat.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100601 } }
+    },
+    {
+      "useCaseId": "iard.devis-garantie-quittance.error-missing-policy",
+      "step": "iard.devis-garantie-quittance",
+      "stepLabel": "4. Generer la quittance (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/garantie/quittance",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police, la quittance du devis ne peut pas etre generee.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.devis-m-quit-auto.nominal",
+      "step": "iard.devis-m-quit-auto",
+      "stepLabel": "Modifier la quittance (devis)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devis/m-quit-auto",
+      "scenarioLabel": "Modification reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Endpoint de modification de quittance passe en tant que modifyEndpoint au composant partage QuittanceForm (create-mono-step-content.tsx), utilise pour ajuster une quittance de devis deja generee sans reprendre tout le parcours.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100601 }, "quittance": { "NUMEQUIT": 900601, "PRIMANNU": "80000.00000" } }
+    },
+    {
+      "useCaseId": "iard.afn-devis-col-risque.nominal",
+      "step": "iard.afn-devis-col-risque",
+      "stepLabel": "2. Ajouter une categorie de vehicule (devis flotte)", "moduleGroup": "Devis",
+      "servicePath": "/iard/afn/devis/col-risque",
+      "scenarioLabel": "Ajout reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Contrairement au flux Flotte reel (Nouvelle Affaire, qui ajoute vehicule par vehicule via /afnf/vehicule/auto), le devis flotte fonctionne par ligne de categorie de risque (CATERISQ) : chaque ligne du tableau de gestion appelle ce endpoint avec CODEINTE/NUMEPOLI/CATERISQ (use-flotte.ts:115,132 dans orass-iard-web).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100701, "CATERISQ": "VU" }
+    },
+    {
+      "useCaseId": "iard.afn-devis-col-risque.error-missing-policy",
+      "step": "iard.afn-devis-col-risque",
+      "stepLabel": "2. Ajouter une categorie de vehicule (devis flotte)", "moduleGroup": "Devis",
+      "servicePath": "/iard/afn/devis/col-risque",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "NUMEPOLI est obligatoire pour rattacher une ligne de categorie de risque au devis flotte.",
+      "samplePayload": { "CODEINTE": 1, "CATERISQ": "VU" }
+    },
+    {
+      "useCaseId": "iard.devisf-garantie-quittance.nominal",
+      "step": "iard.devisf-garantie-quittance",
+      "stepLabel": "3. Passer a la quittance (devis flotte)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devisf/garantie/quittance",
+      "scenarioLabel": "Passage reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Contrairement a la quittance flotte reelle (/afnf/garantie/quittance) qui embarque un tableau apporteur_contrat, cette etape du devis flotte se contente de faire avancer l'assistant vers la quittance a partir de police.CODEINTE/NUMEPOLI (use-flotte.ts:277 dans orass-iard-web) ; aucun tableau apporteur_contrat n'a ete trouve dans le code source pour cette route specifique au devis.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100701 } }
+    },
+    {
+      "useCaseId": "iard.devisf-garantie-quittance.error-missing-policy",
+      "step": "iard.devisf-garantie-quittance",
+      "stepLabel": "3. Passer a la quittance (devis flotte)", "moduleGroup": "Devis",
+      "servicePath": "/iard/devisf/garantie/quittance",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police (CODEINTE/NUMEPOLI), impossible de passer a la quittance du devis flotte.",
+      "samplePayload": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/avenant-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.avenant.CODTYPAV" },
+      { "matchesJsonPath": "$.avenant.CODMOTAV" },
+      { "matchesJsonPath": "$.avenant.DATESOUS" },
+      { "matchesJsonPath": "$.avenant.DATEAVEN" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "police": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODEPOLI": "AU-2026-00981234", "DATEEFFE": "01/07/2026 00:00:00", "CODECATE": 12 },
+      "risk": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "CODERISQ": 5001, "MARQVEHI": "TOYOTA", "NUMEIMMA": "1234-AB-01" }
+      ],
+      "quittance": [],
+      "detail_quittance": [],
+      "detail_commission": [],
+      "coassurance": [],
+      "cols_pol": [],
+      "avenant": { "NUMEAVEN": 1, "CODTYPAV": "MOD", "CODMOTAV": "CHGVEH" }
+    }
+  }
+}

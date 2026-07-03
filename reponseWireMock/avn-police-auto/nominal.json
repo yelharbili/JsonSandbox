@@ -1,0 +1,22 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/police-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.avenant.NUMEAVEN" },
+      { "matchesJsonPath": "$.police.DATEECHE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "police": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODEPOLI": "AU-2026-00981234", "DATEEFFE": "02/07/2026 00:00:00", "DATEECHE": "30/06/2027 00:00:00", "CODECATE": 12 },
+      "risk": [
+        { "CODEINTE": 1, "NUMEPOLI": 100234, "CODERISQ": 5001 }
+      ]
+    }
+  }
+}

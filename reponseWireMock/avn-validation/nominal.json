@@ -1,0 +1,24 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/validation",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" },
+      { "matchesJsonPath": "$.NUMEAVEN" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "VALIDATE": 1,
+      "police": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODEPOLI": "AU-2026-00981234" },
+      "quittance": [
+        { "codeinte": 1, "numepoli": 100234, "numeaven": 1, "numequit": 780050, "primtota": "135000.00000" }
+      ]
+    }
+  }
+}

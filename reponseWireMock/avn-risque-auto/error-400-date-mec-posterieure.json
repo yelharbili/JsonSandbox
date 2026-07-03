@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/risque-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk.DATE_MEC", "equalTo": "2027-01-01" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "date_mec_ant_effet : DATE_MEC (mise en circulation) doit etre anterieure ou egale a la date d'effet", "context": "validation_avenant_risque" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/cons/police_all",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "assure": { "CODEASSU": 1, "RAISSOCI": "DUPONT", "MAILASSU": "jean.dupont@example.com" },
+      "avenants": [
+        { "police": { "NUMEPOLI": 100234, "CODEINTE": 1, "CODECATE": "12", "DATEEFFE": "2026-07-01", "DATEECHE": "2027-06-30", "PRIMTOTA": "125000.00000", "apporteurs": [] } }
+      ],
+      "risk": {
+        "risk": { "CODERISQ": 5001, "MARQVEHI": "TOYOTA", "TYPEVEHI": "COROLLA" },
+        "risk_cara": [],
+        "conducteur": [],
+        "garantie": []
+      },
+      "labels": {},
+      "quittance": { "NUMEQUIT": 900234, "PRIMANNU": "125000.00000" },
+      "detail_quittance": [],
+      "apporteur_contrat": []
+    }
+  }
+}

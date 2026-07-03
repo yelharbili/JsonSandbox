@@ -1,0 +1,15 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/encaisser/quittance",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.NUMEQUIT", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "mess_err": "Reference quittance (NUMEQUIT) manquante" }
+  }
+}

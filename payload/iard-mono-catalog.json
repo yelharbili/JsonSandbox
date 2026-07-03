@@ -1,0 +1,187 @@
+{
+  "useCases": [
+    {
+      "useCaseId": "iard.policy-new.nominal",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Creation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "La police est creee si l'objet police contient une categorie de risque (CODECATE) valide. Le formulaire sandbox collecte aussi les autres champs police (DATESOUS/CODEDURE/UNITDURE/VALEDURE/DATEECHE/CODEPERI/TYPECONT/NATUCONT/CODREGBM/CODECONV/BONUMALU/CODTIMDI/NOMTIMDI/VALTIMDI) et assure (GENRASSU/CODEQUAL/RAISSOCI/PRENASSU/SEXEASSU/DATENAIS/LIEUNAIS/CODSITFA/CODEVILL/CODEACTI/CODEPROF/COCASOPR/NUI/TELPORAS/TELEASSU/MAILASSU), tous obligatoires cote sandbox comme dans le vrai formulaire, pour une fidelite complete au vrai insurance-form-schema.ts / form-schema.ts.",
+      "samplePayload": {
+        "police": {
+          "CODECATE": "12", "DATEEFFE": "2026-07-01", "DATESOUS": "2026-07-01", "CODEDURE": "AN", "UNITDURE": "A", "VALEDURE": "1", "DATEECHE": "2027-06-30", "CODEPERI": "AN", "TYPECONT": "N", "NATUCONT": "AUTO", "CODREGBM": "BM01", "CODECONV": "CONV01", "BONUMALU": "1.00", "CODTIMDI": "T01", "NOMTIMDI": "Timbre", "VALTIMDI": "500"
+        },
+        "assure": {
+          "GENRASSU": "PP", "CODEQUAL": "Q01", "RAISSOCI": "DUPONT", "PRENASSU": "Jean", "SEXEASSU": "M", "DATENAIS": "1990-05-12", "LIEUNAIS": "Abidjan", "CODSITFA": "MARIE", "CODEVILL": "01", "CODEACTI": "COMMERCE", "CODEPROF": "SALARIE", "COCASOPR": "CDI", "NUI": "CI123456789", "TELPORAS": "0708091011", "TELEASSU": "0708091011", "MAILASSU": "jean.dupont@example.com"
+        }
+      }
+    },
+    {
+      "useCaseId": "iard.policy-new.error-invalid-phone",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - telephone invalide (TELEASSU)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "TELEASSU doit respecter le regex reel /^(\\+?\\d{10,15})$/ (10 a 15 chiffres, + optionnel en prefixe), meme regle que dans souscripteur-create. Le formulaire sandbox bloque deja cote client, mais un appel API direct avec un format invalide est aussi rejete cote serveur.",
+      "samplePayload": { "police": { "CODECATE": "12" }, "assure": { "RAISSOCI": "DUPONT", "TELEASSU": "07-08-AB-10" } }
+    },
+    {
+      "useCaseId": "iard.policy-new.error-missing-category",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - categorie de risque manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Si police.CODECATE est absent, la creation est refusee avec le message \"Categorie non rensignee\" (regle reelle du package PL/SQL afn_police_auto).",
+      "samplePayload": { "police": { "DATEEFFE": "2026-07-01" } }
+    },
+    {
+      "useCaseId": "iard.policy-new.error-unknown-subscriber",
+      "step": "iard.policy-new",
+      "stepLabel": "1. Creer la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/new",
+      "scenarioLabel": "Echec - souscripteur invalide",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Si l'objet assure est present avec CODEASSU=0, le souscripteur est considere introuvable ou incomplet.",
+      "samplePayload": { "police": { "CODECATE": "12" }, "assure": { "CODEASSU": "0" } }
+    },
+    {
+      "useCaseId": "iard.risk-new.nominal",
+      "step": "iard.risk-new",
+      "stepLabel": "2. Ajouter le vehicule", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/new",
+      "scenarioLabel": "Ajout reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Le vehicule est ajoute au risque si police.CODEINTE, police.NUMEPOLI et l'objet risk sont fournis.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 }, "risk": { "MARQVEHI": "TOYOTA", "TYPEVEHI": "COROLLA", "NUMEIMMA": "1234-AB-01", "PUISVEHI": 7, "CODGENAU": "VP", "CODUSAAU": "PERSO" } }
+    },
+    {
+      "useCaseId": "iard.risk-new.error-missing-policy",
+      "step": "iard.risk-new",
+      "stepLabel": "2. Ajouter le vehicule", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/new",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police (contenant CODEINTE/NUMEPOLI), impossible de rattacher un risque : \"Objet police non renseigne\".",
+      "samplePayload": { "risk": { "MARQVEHI": "TOYOTA" } }
+    },
+    {
+      "useCaseId": "iard.risk-new.error-invalid-risk-format",
+      "step": "iard.risk-new",
+      "stepLabel": "2. Ajouter le vehicule", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/new",
+      "scenarioLabel": "Echec - format de l'objet risque invalide",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "L'objet risk doit etre un objet JSON (pas un tableau ni une valeur vide) : \"Format objet risque non valide\".",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 }, "risk": [] }
+    },
+    {
+      "useCaseId": "iard.risk-new.error-invalid-field",
+      "step": "iard.risk-new",
+      "stepLabel": "2. Ajouter le vehicule", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/new",
+      "scenarioLabel": "Echec - champ vehicule mal type (PUISVEHI)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "PUISVEHI (puissance fiscale) doit etre numerique. Une valeur non numerique renvoie \"Format donnees errone : champ :PUISVEHI\".",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 }, "risk": { "PUISVEHI": "NON_NUMERIQUE" } }
+    },
+    {
+      "useCaseId": "iard.risk-calculate.nominal",
+      "step": "iard.risk-calculate",
+      "stepLabel": "3. Calculer la prime", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/calculate",
+      "scenarioLabel": "Calcul reussi",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Calcule la prime et les garanties applicables des que police.CODEINTE et police.NUMEPOLI sont fournis.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 } }
+    },
+    {
+      "useCaseId": "iard.risk-calculate.error-forbidden-guarantee-combination",
+      "step": "iard.risk-calculate",
+      "stepLabel": "3. Calculer la prime", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/calculate",
+      "scenarioLabel": "Echec - combinaison de garanties interdite (code 543)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Certaines combinaisons de genre de vehicule (CODGENAU) sont incompatibles avec les garanties demandees.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 }, "risk": { "CODGENAU": "INCOMPATIBLE" } }
+    },
+    {
+      "useCaseId": "iard.risk-calculate.error-missing-dependent-guarantee",
+      "step": "iard.risk-calculate",
+      "stepLabel": "3. Calculer la prime", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/calculate",
+      "scenarioLabel": "Echec - garantie dependante manquante (code 544)",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Certaines garanties exigent qu'une garantie associee soit aussi selectionnee.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 }, "risk": { "CODGENAU": "DEPENDANCE_MANQUANTE" } }
+    },
+    {
+      "useCaseId": "iard.risk-receipt.nominal",
+      "step": "iard.risk-receipt",
+      "stepLabel": "4. Generer la quittance", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/receipt",
+      "scenarioLabel": "Generation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Genere la quittance de la police a partir de police.CODEINTE et police.NUMEPOLI.",
+      "samplePayload": { "police": { "CODEINTE": 1, "NUMEPOLI": 100234 } }
+    },
+    {
+      "useCaseId": "iard.risk-receipt.error-missing-policy",
+      "step": "iard.risk-receipt",
+      "stepLabel": "4. Generer la quittance", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/risk/receipt",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "Sans l'objet police, la quittance ne peut pas etre generee.",
+      "samplePayload": {}
+    },
+    {
+      "useCaseId": "iard.policy-validate.nominal",
+      "step": "iard.policy-validate",
+      "stepLabel": "5. Valider la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/validate",
+      "scenarioLabel": "Validation reussie",
+      "expectedOutcome": "SUCCESS",
+      "expectedStatus": 200,
+      "businessRule": "Valide definitivement la police a partir de CODEINTE et NUMEPOLI fournis a la racine de la requete (pas sous 'police', contrairement aux autres etapes).",
+      "samplePayload": { "CODEINTE": 1, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.policy-validate.error-category-check-failed",
+      "step": "iard.policy-validate",
+      "stepLabel": "5. Valider la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/validate",
+      "scenarioLabel": "Echec - categorie non autorisee pour cette branche",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "La categorie de risque de la police doit etre autorisee pour la branche IARD concernee.",
+      "samplePayload": { "CODEINTE": 999, "NUMEPOLI": 100234 }
+    },
+    {
+      "useCaseId": "iard.policy-validate.error-missing-policy-reference",
+      "step": "iard.policy-validate",
+      "stepLabel": "5. Valider la police", "moduleGroup": "Nouvelle Affaire Mono",
+      "servicePath": "/iard/policy/validate",
+      "scenarioLabel": "Echec - reference police manquante",
+      "expectedOutcome": "ERROR",
+      "expectedStatus": 400,
+      "businessRule": "CODEINTE et NUMEPOLI sont tous les deux obligatoires pour identifier la police a valider.",
+      "samplePayload": { "CODEINTE": 1 }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/afnf/garantie/calc",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk.CODGENAU", "equalTo": "INCOMPATIBLE" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "543", "message": "Garanties interdites pour cette combinaison de risque", "context": "afnf_risque_calc_g" }
+      ]
+    }
+  }
+}

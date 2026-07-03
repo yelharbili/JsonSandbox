@@ -1,0 +1,22 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/police/duplicate",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODEINTE" },
+      { "matchesJsonPath": "$.NUMEPOLI" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "NUMEPOLI": 100999,
+      "CODEINTE": 1,
+      "projets": [
+        { "FLAGFLOT": "N", "CODEASSU": 1, "FLAGDEVI": "N" }
+      ]
+    }
+  }
+}

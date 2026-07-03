@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/risk/new",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.police.CODEINTE" },
+      { "matchesJsonPath": { "expression": "$.risk", "equalToJson": "[]", "ignoreArrayOrder": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Format objet risque non valide...!", "context": "traitement risque" }
+      ]
+    }
+  }
+}

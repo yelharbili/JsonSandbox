@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/risque-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.avenant.NUMEAVEN" },
+      { "matchesJsonPath": "$.risk" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "OK",
+      "risque": { "CODEINTE": 1, "NUMEPOLI": 100234, "CODERISQ": 5001, "err_interdites": [], "err_dependantes": [] }
+    }
+  }
+}

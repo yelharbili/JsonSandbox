@@ -1,0 +1,20 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/validation",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.NUMEAVEN", "absent": true } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "Reference avenant manquante (NUMEAVEN)", "context": "validation_avenant_validate" }
+      ]
+    }
+  }
+}

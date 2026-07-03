@@ -1,0 +1,21 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/avn/risque-auto",
+    "bodyPatterns": [
+      { "matchesJsonPath": { "expression": "$.risk.NOMBPLAC", "equalTo": "5" } },
+      { "matchesJsonPath": { "expression": "$.risk.NOMPLAIN", "equalTo": "7" } }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "mess_err": "NOK",
+      "errors": [
+        { "code": "E", "message": "places_pta_inf_places : NOMPLAIN (places PTA) doit etre inferieur ou egal a NOMBPLAC (places)", "context": "validation_avenant_risque" }
+      ]
+    }
+  }
+}

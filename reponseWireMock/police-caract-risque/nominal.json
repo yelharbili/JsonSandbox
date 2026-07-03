@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/sandbox/api/v1/iard/police/caract-risque",
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.CODECATE" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "caracteristiques": [
+        { "CODECARA": "PLAFOND", "LIBECARA": "Plafond de garantie", "OBLICARA": "O", "TYPECARA": "N" }
+      ]
+    }
+  }
+}
